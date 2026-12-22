@@ -22,3 +22,17 @@ Labels: **U** = user-confirmed requirement or stated selection (not proof of har
 
 ## Gate order
 G0 inventory + physical condition → G1 OS strategy approved and recoverability verified → G2 API25-compatible build + TLS → G3 release acceptance → G4 gift. App can be developed in parallel on an emulator or existing A11, but that does not certify ford. If ROM feasibility is uncertain, keep stock firmware untouched and make a separate fallback compatibility decision after identifying actual API level; don't simply lower minSdk.
+
+## Unresolved assumptions & deferrals (spec v1.2 — 22 Dec 2026)
+
+| ID | Category | Unresolved assumption / deferral | Impact | Resolution gate |
+|---|---|---|---|---|
+| U01 | Hardware / OS | B00 ADB confirmed `ford` currently runs Fire OS 5.3.6.4 / Android 5.1.1 (**API 22**), below proposed `minSdk 25` (LineageOS 14.1); SV98LN casing & battery health still require Neil's physical inspection | Blocks G1 OS strategy & physical API 25 verification | Neil inspects hardware, approves stock-untouched vs ROM strategy in B00 |
+| U02 | External TLS | Real TLS handshake on target OS (API 25 / API 22) unverified for LL2, CelesTrak, NASA APOD, and SNAPI v4 (old CA trust stores may fail) | Blocks live fetch for affected hosts (fail closed, no bypass) | Live HTTPS probe from actual target build (B03, B19A, B20A, B20B) |
+| U03 | LL2 v2.3.0 schema & quota | Exact v2.3.0 `mode=detailed`, `vid_urls`, `launcher_stage`, `landing`, `updates`, and Starship routes/sizes unverified live; all LL2 features share 15 anonymous req/hr | May require payload trimming or moving a V1.2 ticket if quota/size tight | Inspect `lldev.thespacedevs.com/2.3.0/` schema in B03 / B16A |
+| U04 | Persistence choice | SQLite (`SQLiteOpenHelper`) vs partitioned atomic JSON for V1.1+ history/favourites/catalogues unmeasured on 1 GB RAM | Affects V1.1 (`B14A`, `B15A`) storage & search latency | Benchmark & accept ADR-004 before B14A |
+| U05 | API 25 local reminders | `AlarmManager` Doze/standby & Fire OS background behavior without GMS untested on physical hardware | Affects `B03` reminder reliability | Physical reboot/Doze test (`T24`) & ADR-006 approval |
+| U06 | SGP4 & visible passes | Lightweight Java SGP4 library licence/APK size and whether solar-illumination twilight math is included for `F03` visible passes | Affects `F02`/`F03` accuracy & pass labeling | Reference vector tests (`T38`, `T39`) & ADR-007 approval |
+| U07 | APOD rights & key | NASA `DEMO_KEY` IP limits (30/hr, 50/day) and third-party APOD `copyright` caching rules | Affects `G01` availability & caching | Verify terms & fallback tests (`T40`) & ADR-008 approval |
+| U08 | Offline history dataset | Curated `H04` space-history entries and per-entry public-domain/CC-BY-SA citations not yet authored | Deferred to App V1.3 (`B20C`) | Source & licence review in B20C |
+| U09 | Performance budgets | V1.0 and V1.1–V1.3 RAM/APK/startup/search/SGP4 targets are proposed, not physically measured | Unproven on 909 MB `ford` | Physical release profiling (`B08` and per-release gates) |

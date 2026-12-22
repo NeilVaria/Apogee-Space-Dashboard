@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.2",
+  "scenario": "webcast-qr-unverified",
+  "featureIds": ["B09", "B11"],
+  "synthetic": true,
+  "nowUtc": 1798020000000,
+  "payload": {
+    "kind": "webcast_and_qr",
+    "webcast": {
+      "official": false,
+      "url": "http://example.invalid/unofficial-stream",
+      "title": "Unofficial Rebroadcast"
+    }
+  },
+  "expected": {
+    "linkAllowed": false,
+    "qrAllowed": false,
+    "display": "Official webcast unavailable"
+  }
+}

@@ -25,7 +25,10 @@ Primary: dad, interested in SpaceX, sits at desk and sees next planned launch fr
 | R14 | P2 | Favorites, local reminders, mission history and update timeline |
 | R15 | P2 | Rocket/booster encyclopedia, reusability stats, ISS/flyover, APOD, news, maps and external livestream links |
 
-P0 = required for preferred MVP; P1 = only after P0 passes, not a gift blocker; P2 = post-Christmas. R10 is a layout variant, not live telemetry. No stream autoplay, live orbit rendering, custom ROM development, companion accounts, push alerts or AI inference in the MVP.
+P0 = required for preferred MVP (App V1.0); P1 = only after P0 passes, not a gift blocker; P2 = post-Christmas. R10 is a layout variant, not live telemetry. No stream autoplay, live orbit rendering, custom ROM development, companion accounts, push alerts or AI inference in the MVP.
+
+## Expanded roadmap (v1.2 specification)
+Thirty additional roadmap features (`A01–H04`, grouped across App V1.1, V1.2, and V1.3) are approved as post-MVP scope and specified in [EXPANDED_REQUIREMENTS](EXPANDED_REQUIREMENTS.md). Original `R01–R15` IDs, priorities, and V1.0 MVP independence remain unchanged; `R11`, `R14`, and `R15` are decomposed into traceable feature IDs in `EXPANDED_REQUIREMENTS.md` without renumbering `R01–R15`.
 
 ## Selection rules
 For precise, estimated, hold, passed-NET, unknown and empty display behavior see [API_CONTRACTS](API_CONTRACTS.md), the canonical policy. R01–R06 remain the product requirements.

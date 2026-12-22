@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.2",
+  "scenario": "apod-video-copyright",
+  "featureIds": ["G01"],
+  "synthetic": true,
+  "nowUtc": 1798020000000,
+  "payload": {
+    "kind": "apod_entry",
+    "apod": {
+      "date": "2026-12-22",
+      "title": "Synthetic Aurora Timelapse",
+      "mediaType": "VIDEO",
+      "url": "https://example.invalid/video-embed",
+      "copyright": "Synthetic Astrophotographer"
+    }
+  },
+  "expected": {
+    "imageDownloadAllowed": false,
+    "autoplayAllowed": false,
+    "copyrightRestricted": true,
+    "display": "Video entry — playback not embedded"
+  }
+}

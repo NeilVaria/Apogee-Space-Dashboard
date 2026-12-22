@@ -5,7 +5,7 @@ External source: [Launch Library 2 docs](https://ll.thespacedevs.com/docs), v2.3
 ## Proposed bounded request
 GET https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=20&ordering=net&mode=normal
 Accept: application/json. HTTPS verified normally, no authentication for P0. Use one page, no automatic pagination, no concurrent detail requests, no images. Display "Next 20 returned launches" if listing exhausts page; not all global launches. Validate shape and exact supported parameters using the documented API and a development request before implementation. For a past NET record no longer returned, don't invent state. API detail route, history, videos, additional sources are P2; select after current docs review.
- 
+
 ## Adapter mapping (candidate, verify against v2.3.0 schema/actual response during B03)
 | External JSON candidate | Internal | Rules |
 |---|---|---|
@@ -29,7 +29,7 @@ Structure is defined by [snapshot.schema.json](../contracts/snapshot.schema.json
 
 ## Time and status policy
 NET = not earlier than, a planned time, not guaranteed. Only verified EXACT + SCHEDULED/TENTATIVE + future NET + fresh data + plausible clock allows countdown; tentative label visible. Estimated/day/month/year show qualified date (never time if date-only; preserve provider precision conventions, do not shift a date-only bucket across timezones). Unknown -> "Time TBC". Hold/scrubbed/cancelled/completed/in flight suppress countdown. If NET passed and status active, show "Awaiting status update"; never synthesize T+ or success. Selection (canonical; proposed clarification v1.1): sort by NET ascending (null last), stable ID tie-break. Terminal/cancelled/scrubbed records cannot be featured; prefer earliest exact future active (scheduled/tentative), then earliest approximate/unknown, then remaining nonterminal record (hold/passed-NET/in-flight/unknown status) as explicitly non-ticking fallback. No candidate -> empty. Keep uncertain/hold visible in the list; status outcome never inferred. Ceiling seconds for positive remaining milliseconds. Launch focus eligible only with fresh plausible clock, precise active future NET <=60 minutes (dashboard only, respect manual suppression/detail state). If cache stale, show age regardless of other status. Host reference display labels choose clock warning, hold, stale, countdown, passed NET, in-flight, unknown time, approximate date, then unconfirmed; empty remains empty with global age/clock indicators. These labels are test categories, not mandatory UI copy; tentative state remains visibly tentative. While detail open, retain last-known selection and clearly label if missing on refresh. Ignore malformed timestamps locally, do not fabricate date. Local timezone Europe/London via zone rules (not fixed UTC); detail UTC reference for exact instants. If clock mismatch or stale data, show cached planned time but no precise ticking.
- 
+
 ## Refresh and error policy
 - Foreground startup: fetch if last attempt/last success old enough, cached snapshot first. Nominal every 15 min; launch focus <=60 min every 5 min only if scheduled precise and fresh. No background fetch, no wake lock. Manual refresh shares same limiter.
 - Persist rolling attempt timestamps including failures, cap **12 attempts per trailing 60 minutes** across restarts, including manual; minimum 5 min between attempts across all paths; no automatic redirect/retry loops. Deduct slot before attempt; limit per app installation (server may aggregate clients/IP). Timer uses monotonic scheduling in same session; on restart with clock rollback conservatively defer rather than reset budget. Don't count UI ticks as requests.
@@ -40,3 +40,6 @@ NET = not earlier than, a planned time, not guaranteed. Only verified EXACT + SC
 
 ## Host validation and future integration
 Run the fixture gate in scripts/README.md. It validates six synthetic normalized snapshots and compares pure reference expectations, including negative tests. B03 verifies actual LL2 wire shape/status mappings, then adds separate Java tests reading these fixtures. Changing schema or selection/cache semantics requires ADR approval; never change fixture expectations merely to hide an app regression.
+
+## Expanded v1.2 roadmap contracts
+For App V1.1–V1.3 candidate APIs (expanded LL2 v2.3.0 endpoints, CelesTrak GP, NASA APOD, Spaceflight News API v4, and offline history), central multi-source budget sharing (ADR-005), and feature-level data semantics, see [FEATURE_CONTRACTS](FEATURE_CONTRACTS.md) and [expanded-features.schema.json](../contracts/expanded-features.schema.json). V1.0's `snapshot.schema.json` and 6 core fixtures remain backward-compatible and authoritative for MVP.

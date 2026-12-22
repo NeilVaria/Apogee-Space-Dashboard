@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.2",
+  "scenario": "pinned-disappeared",
+  "featureIds": ["A10", "B03"],
+  "synthetic": true,
+  "nowUtc": 1798020000000,
+  "payload": {
+    "kind": "pinned_and_reminders",
+    "pinnedLaunchId": "fixture-pin-01",
+    "reminderEnabled": true,
+    "launch": {
+      "id": "fixture-pin-01",
+      "name": "Synthetic Orbital Relay 09",
+      "status": "SCHEDULED",
+      "precision": "EXACT",
+      "netUtc": 1798023600000,
+      "windowStartUtc": 1798023600000,
+      "windowEndUtc": 1798027200000,
+      "inUpcomingFeed": false,
+      "fetchedAtUtc": 1798019400000
+    }
+  },
+  "expected": {
+    "retainLastKnown": true,
+    "outcomeConfirmed": false,
+    "reminderActive": false,
+    "display": "No longer in upcoming feed; outcome not confirmed"
+  }
+}

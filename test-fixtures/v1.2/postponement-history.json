@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.2",
+  "scenario": "postponement-history",
+  "featureIds": ["B04", "B06"],
+  "synthetic": true,
+  "nowUtc": 1798020000000,
+  "payload": {
+    "kind": "postponement_history",
+    "launch": {
+      "id": "fixture-win-01",
+      "name": "Synthetic Meridian Test 04",
+      "status": "SCHEDULED",
+      "precision": "EXACT",
+      "netUtc": 1798023600000,
+      "windowStartUtc": 1798023600000,
+      "windowEndUtc": 1798030800000,
+      "inUpcomingFeed": true,
+      "fetchedAtUtc": 1798019400000
+    },
+    "changes": [
+      {
+        "observedAtUtc": 1797933600000,
+        "previousNetUtc": 1797937200000,
+        "newNetUtc": 1798023600000,
+        "previousStatus": "SCHEDULED",
+        "newStatus": "SCHEDULED"
+      }
+    ]
+  },
+  "expected": {
+    "observedChangeCount": 1,
+    "windowValid": true,
+    "windowDurationSeconds": 7200,
+    "windowCountdownAllowed": true
+  }
+}

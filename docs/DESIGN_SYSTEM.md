@@ -25,3 +25,12 @@ Reference canvas (px only for design): margin 24; header ~60; content ~450; foot
 
 ## Interaction
 Tap card/row once; back returns to previous scroll position. Refresh shows loading without clearing cached content; render rate-limit wait message. Dedicated settings reachable without gesture discovery. Status changes do not flash. Countdown only updates its own text. At zero show awaiting update; hold/cancel/unknown use informative text. Manual launch focus expands data but respects user navigation. App never hides a stale indicator. Night mode adjusts window brightness, not permanent system brightness; manual restore always available.
+
+## Expanded v1.2 design patterns (App V1.1–V1.3)
+[APOGEE_UI_Prototype_v1.2.html](../prototype/APOGEE_UI_Prototype_v1.2.html) is a **design layout reference only** — not production source code, verified data, or proof of dp sizing, accessibility, or 1 GB RAM performance.
+- **Top navigation bar (V1.1+):** Five destinations (`Home`, `Launches`, `SpaceX`, `Explore`, `Track`) with `>=48 dp` touch height, active underline (`accent`), and persistent local clock + Settings icon. V1.0 MVP keeps its minimal header until expansion tabs are enabled via feature flags.
+- **Widgets & rotation (`A01`, `A02`):** Modular dashboard cards honor the 4/8/12/16/24 dp grid; the global data-freshness / offline indicator is locked outside user-hideable widgets. Auto-rotation exposes an explicit Pause/Resume state indicator.
+- **Filter chips & sub-tabs (`B01`, `B16`, `C02–D09`, `E01`):** Active filters display an unmistakable badge and one-tap Clear control; empty filter results show a safe reset state.
+- **Webcast QR codes (`B11`):** Render black modules on a crisp white quiet zone (`>=4` modules margin) inside a high-contrast panel so phone cameras scan reliably even under dim desk lighting.
+- **Size comparisons (`E04`) & 2D ISS map (`F02`):** Use proportional labeled schematic bars/markers (`m`) rather than fabricated detailed silhouettes. The 2D ISS map uses a calm, low-noise equirectangular landmass with high-contrast ground track, explicit calculation timestamp, and `"Calculated — not live telemetry"` caption.
+- **APOD media (`G01`):** Constrain preview image height/bounds with explicit credit/copyright line below; render a clean text/link fallback card for `video` or copyright-restricted entries.

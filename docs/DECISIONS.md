@@ -5,6 +5,11 @@
 | ADR-001 | 22 Dec 2026 | Native XML Views, Java-first, no heavy frameworks | Proposed |
 | ADR-002 | 22 Dec 2026 | LL2 bounded foreground refresh, atomic offline snapshot | Proposed |
 | ADR-003 | 22 Dec 2026 | Keep ROM/launcher work separate, verify hardware before changes | Proposed |
+| ADR-004 | 22 Dec 2026 | Bounded persistence, indexing, eviction & migration for V1.1–V1.3 | Proposed |
+| ADR-005 | 22 Dec 2026 | Central multi-source request budget, scheduler & feature flags | Proposed |
+| ADR-006 | 22 Dec 2026 | Local mission reminders on API 25 without GMS | Proposed |
+| ADR-007 | 22 Dec 2026 | Lightweight Java SGP4 propagation & 2D offline ISS map | Proposed |
+| ADR-008 | 22 Dec 2026 | Downsampled APOD media cache & offline webcast QR generation | Proposed |
 
 Requirements from user are documented in ASSUMPTIONS; proposals are not user approvals. ADR format: context; decision; alternatives; consequences; validation; status/date/owner. Supersede rather than erase history. Pin actual toolchain, package name and source schema in B02/B03.
 

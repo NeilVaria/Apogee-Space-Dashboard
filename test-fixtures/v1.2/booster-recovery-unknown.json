@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.2",
+  "scenario": "booster-recovery-unknown",
+  "featureIds": ["C04", "C05"],
+  "synthetic": true,
+  "nowUtc": 1798020000000,
+  "payload": {
+    "kind": "booster_and_recovery",
+    "booster": {
+      "id": "SYNTH-B999",
+      "flightCount": 12,
+      "plannedRecovery": "ASDS",
+      "confirmedOutcome": "UNKNOWN",
+      "launchOutcome": "SUCCESS"
+    }
+  },
+  "expected": {
+    "boosterIdentified": true,
+    "recoveryConfirmed": false,
+    "inferredFromLaunch": false,
+    "display": "Planned: ASDS · Outcome unconfirmed"
+  }
+}

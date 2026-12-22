@@ -22,6 +22,30 @@ Test pyramid: pure deterministic JVM cases for policy and normalization; adapter
 | T16 | Focus <=60 min only, stale/hold cancels, back suppression, detail never auto-navigates | R10 |
 | T17 | Optional provider filter persists; no matches and focus correct | R11 |
 | T18 | Optional boot/HOME escape and alternate launcher recovery; optional schedule dim and DST | R12,R13 |
+| T19 | Widget select/order/hide persists across restart; freshness indicator cannot be hidden; small-screen layout fit | A01 |
+| T20 | Auto-rotation interval, pause/stop; never interrupts open detail/settings; stops completely when backgrounded | A02 |
+| T21 | Pinned mission persists by stable ID; shows pinned label; respects hold/stale/clock-bad; disappeared mission retains last-known details without invented outcome | A10 |
+| T22 | Weekly (7d) & monthly (30d) overview counts distinguish exact vs approximate dates and display bounded coverage caveat | A08 |
+| T23 | Provider/rocket/country filters combine, clear, retain state across detail back-nav; zero extra network requests | B01 |
+| T24 | Favourites & local API25 reminders (no GMS): reschedule/hold/cancel suppresses or updates stale alarms; reboot, timezone/DST change, and stale-cache copy verified | B03 |
+| T25 | Launch postponement history logs bounded source-observed NET/status diffs with observation timestamps; never fabricates unobserved changes | B04 |
+| T26 | Launch window start/end distinct from NET; countdown only for precise valid ordered window; inverted/missing window handled honestly | B06 |
+| T27 | Official webcast links accept verified official HTTPS only (reject HTTP/untrusted, no autoplay/forced browser); QR encodes exact URL, decodes on camera, handles unavailable state, zero user IDs | B09,B11 |
+| T28 | Searchable launch history paginated/bounded cache; local search works offline; distinguishes success/failure/unknown strictly from provider outcome | B16 |
+| T29 | Mission payload info displays supplied details & source; missing payload marked unknown without fabricated mass/orbit | C02 |
+| T30 | Rocket specs display config-specific units, provenance, update date, and uncertainty | C03 |
+| T31 | Booster ID/flight count/reuse shown only when source-linked; planned recovery method/location distinct from confirmed outcome; launch success never implies recovery success | C04,C05 |
+| T32 | Mission updates timeline chronological, bounded, shows source timestamp & cache age; no fabricated telemetry | C11 |
+| T33 | Starship tracker displays source-linked milestones/tests with planned vs completed state and uncertain dates | D02 |
+| T34 | Falcon 9 booster directory searchable with stable IDs/provenance; booster flight history links verified launches & declares partial completeness | D03,D04 |
+| T35 | Reuse leaderboard ranks documented flights only with as-of date, scope, deterministic tie-breaking; SpaceX stats declare inclusion/date definitions & partial coverage | D05,D09 |
+| T36 | Rocket directory searchable offline-cached catalogue; lazy-loads details without inflating memory on startup | E01 |
+| T37 | Rocket comparison enforces equivalent units & flags missing/non-equivalent specs; visual size comparison uses consistent linear scale & honest labeled height | E03,E04 |
+| T38 | ISS 2D map SGP4 propagation validated against Vallado Report #3 reference ephemerides; shows calc time, element age & "not live telemetry"; pauses when hidden; stale elements warn | F02 |
+| T39 | Local ISS flyovers use coarse user-entered location (zero GPS permission); validated against reference pass predictions; distinguishes geometric vs visible pass; suppresses predictions when elements >7 days old | F03 |
+| T40 | APOD shows date/credit/copyright; downsamples & enforces RAM/disk cache cap (no OOM on large image); handles `video` & copyright fallback without autoplay; respects daily rate limit | G01 |
+| T41 | Spaceflight news shows bounded headlines, source/date, official link; retains offline cache freshness; never copies full copyrighted article | H01 |
+| T42 | On this day in space history matches local calendar date offline with citations; renders honest missing-day state | H04 |
 
 ## Execution stages
 - Each ticket: JVM tests + lint/compile when scaffolded; fixture-driven integration; screenshot for UI changes. Use fake clock advancing time, not sleeps in unit tests. Simulate transport 429 and deadlines rather than hitting real server repeatedly.

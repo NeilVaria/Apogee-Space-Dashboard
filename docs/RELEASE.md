@@ -20,3 +20,12 @@ Keep signed previous release with identical signing identity, source tag, and ca
 
 ## Maintenance
 Periodic API version/limit/terms check; monitor app cache age, old OS risks and charging condition. Update only when needed, test prior to release. User may retire unsupported device; no forced auto updates. Report known limitations honestly.
+
+## Incremental post-MVP release checks (App V1.1–V1.3; spec v1.2)
+Spec/bootstrap version (`v1.2`) is tracked independently of app release versions (`App V1.0`, `V1.1`, `V1.2`, `V1.3`). Before shipping any post-MVP release:
+- [ ] All V1.0 P0 gates (`C00–C07`) re-verified with zero regression.
+- [ ] Applicable expansion gate passed (`C08` for V1.1, `C09` for V1.2, `C10` for V1.3) and required ADRs (`ADR-004..008`) formally accepted.
+- [ ] Feature flags audited: disabled/unverified features hidden cleanly; no debug/demo controls in release APK.
+- [ ] Updated source attributions (LL2, CelesTrak / Dr. T.S. Kelso, NASA APOD, SNAPI v4 + publishers, offline history citations) visible in Settings/footer.
+- [ ] No shared private API keys embedded in APK; permissions diff audited (no GPS/location; `RECEIVE_BOOT_COMPLETED` only when `B03` ships).
+- [ ] Cache/DB schema migration tested cleanly over the previous signed release APK without wiping user favourites or settings.

@@ -1,6 +1,6 @@
 # APOGEE — project bootstrap
 
-**Version:** 1.1 bootstrap baseline · 22 December 2026 · private, personal desk appliance
+**Version:** 1.2 specification baseline (distinct from App V1.0–V1.3 releases) · 22 December 2026 · private, personal desk appliance
 
 APOGEE makes upcoming space launches understandable at a glance, then lets a space enthusiast explore a mission with a tap. This ZIP is an Android project starter with host-only fixture validation (no production Android code), not an APK or a ROM installation kit.
 
@@ -18,12 +18,14 @@ APOGEE makes upcoming space launches understandable at a glance, then lets a spa
 See [changelog](CHANGELOG.md) for v1.1 and [Android Studio guide](docs/ANDROID_STUDIO.md) for Gemini integration.
 | Document | Purpose |
 |---|---|
-| [PRODUCT_REQUIREMENTS](docs/PRODUCT_REQUIREMENTS.md) | Scope, personas, functional requirements |
-| [ASSUMPTIONS](docs/ASSUMPTIONS.md) | Confirmed intent vs unverified hardware and proposals |
+| [PRODUCT_REQUIREMENTS](docs/PRODUCT_REQUIREMENTS.md) | Scope, personas, functional requirements (`R01–R15`) |
+| [EXPANDED_REQUIREMENTS](docs/EXPANDED_REQUIREMENTS.md) | 30 approved post-MVP features (`A01–H04`) & V1.1–V1.3 traceability |
+| [ASSUMPTIONS](docs/ASSUMPTIONS.md) | Confirmed intent vs unverified hardware, proposals & deferrals |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Native Android approach, lifecycle, boundaries |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Visual tokens, layout, interactions, responsive behavior |
 | [SCREENS](docs/SCREENS.md) | Screen specifications and state variants |
-| [API_CONTRACTS](docs/API_CONTRACTS.md) | External boundary, internal data, polling, failure behavior |
+| [API_CONTRACTS](docs/API_CONTRACTS.md) | V1.0 external boundary, internal data, polling, failure behavior |
+| [FEATURE_CONTRACTS](docs/FEATURE_CONTRACTS.md) | V1.1–V1.3 candidate APIs, central budget, provenance & schema |
 | [TEST_PLAN](docs/TEST_PLAN.md) | Unit, integration, physical device and manual tests |
 | [PERFORMANCE](docs/PERFORMANCE.md) | Measurable performance budgets |
 | [DEVICE_SETUP](docs/DEVICE_SETUP.md) | Non-destructive inventory and safe deployment |

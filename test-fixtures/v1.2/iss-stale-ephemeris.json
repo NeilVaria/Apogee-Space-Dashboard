@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.2",
+  "scenario": "iss-stale-ephemeris",
+  "featureIds": ["F02", "F03"],
+  "synthetic": true,
+  "nowUtc": 1798020000000,
+  "payload": {
+    "kind": "iss_ephemeris",
+    "ephemeris": {
+      "noradId": 25544,
+      "epochUtc": 1797328800000,
+      "fetchedAtUtc": 1797332400000,
+      "observerCoarseLat": 51.6,
+      "observerCoarseLon": 0.5,
+      "passType": "GEOMETRIC"
+    }
+  },
+  "expected": {
+    "ephemerisStale": true,
+    "flyoverSuppressed": true,
+    "liveTelemetry": false,
+    "display": "Orbital elements stale — flyover predictions suppressed"
+  }
+}
