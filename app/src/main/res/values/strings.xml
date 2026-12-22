@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">APOGEE</string>
+    <string name="brand_content_desc">APOGEE mission dashboard</string>
+    <string name="settings_button_desc">Open display settings</string>
+    <string name="close_settings_desc">Close display settings</string>
+    <string name="back_button_label">←  Back</string>
+    <string name="back_button_desc">Return to launch dashboard</string>
+    <string name="symbol_close">×</string>
+    <string name="symbol_chevron">›</string>
+    <string name="countdown_zero">00</string>
+    <string name="countdown_colon">:</string>
+    <string name="dashboard_empty_count">0 missions in schedule</string>
+    <string name="hero_subtitle_format">%1$s  /  %2$s</string>
+    <string name="row_subtitle_format">%1$s · %2$s</string>
+
+    <string name="dashboard_title">Launch dashboard</string>
+    <string name="next_launch_eyebrow">NEXT LAUNCH</string>
+    <string name="following_launches_title">Following launches</string>
+    <string name="timer_label_countdown">T− SCHEDULED COUNTDOWN</string>
+    <string name="timer_label_planned">PLANNED TIMING</string>
+    <string name="mission_details_action">Mission details  ›</string>
+    <string name="view_details_action">View mission</string>
+    <string name="refresh_action">Refresh</string>
+    <string name="check_again_action">Check again</string>
+
+    <string name="status_scheduled">SCHEDULED</string>
+    <string name="status_tentative">TENTATIVE</string>
+    <string name="status_hold">ON HOLD</string>
+    <string name="status_in_flight">IN FLIGHT</string>
+    <string name="status_awaiting_update">AWAITING UPDATE</string>
+    <string name="status_unconfirmed">UNCONFIRMED</string>
+
+    <string name="state_countdown_hold">Countdown on hold</string>
+    <string name="state_last_known">Last known schedule</string>
+    <string name="state_very_stale">Last known schedule — may have changed</string>
+    <string name="state_clock_warning">Check device clock</string>
+    <string name="state_time_tbc">Time to be confirmed</string>
+    <string name="state_date_approximate">Date approximate</string>
+    <string name="state_awaiting_update">Awaiting status update</string>
+    <string name="state_in_flight">Mission in flight</string>
+    <string name="state_unconfirmed">Status unconfirmed</string>
+
+    <string name="loading_title">Loading launch schedule…</string>
+    <string name="loading_body">Reading cached schedule data. Upcoming missions will appear as soon as available.</string>
+    <string name="empty_title">No upcoming launches</string>
+    <string name="empty_body">No eligible upcoming launches are present in the current schedule. This is not a network error.</string>
+    <string name="no_further_launches">No further upcoming launches in this schedule.</string>
+    <string name="provider_unavailable">Provider unavailable</string>
+    <string name="vehicle_unavailable">Vehicle unavailable</string>
+    <string name="site_unavailable">Launch site unavailable</string>
+    <string name="orbit_unavailable">Orbit not announced</string>
+    <string name="description_unavailable">Mission overview not yet supplied by the schedule source.</string>
+
+    <string name="detail_section_timing">LAUNCH TIMING</string>
+    <string name="detail_section_overview">MISSION OVERVIEW</string>
+    <string name="detail_section_vehicle">VEHICLE &amp; LAUNCH SITE</string>
+    <string name="detail_label_local_time">Local (UK)</string>
+    <string name="detail_label_utc_time">UTC Reference</string>
+    <string name="detail_label_precision">Precision</string>
+    <string name="detail_label_window">Launch Window</string>
+    <string name="detail_label_provider">Launch Provider</string>
+    <string name="detail_label_vehicle">Launch Vehicle</string>
+    <string name="detail_label_orbit">Target Orbit</string>
+    <string name="detail_label_site">Launch Site</string>
+    <string name="detail_missing_notice">No longer in upcoming feed; outcome not confirmed.</string>
+    <string name="detail_window_unavailable">Not specified</string>
+    <string name="detail_utc_unavailable">Exact UTC instant not confirmed</string>
+
+    <string name="footer_condition_fresh">Schedule current</string>
+    <string name="footer_condition_stale">Schedule stale</string>
+    <string name="footer_condition_clock">Check device clock</string>
+    <string name="footer_condition_loading">Loading…</string>
+    <string name="footer_synthetic_badge">SYNTHETIC FIXTURE · DEBUG</string>
+
+    <string name="settings_title">Display settings</string>
+    <string name="settings_keep_awake">Keep screen awake while visible</string>
+    <string name="settings_night_dim">Night dimming (app window only)</string>
+    <string name="settings_timezone">Display time zone</string>
+    <string name="settings_timezone_value">Europe/London (UK)</string>
+    <string name="settings_exit_fullscreen">Exit fullscreen</string>
+    <string name="settings_enter_fullscreen">Enter fullscreen</string>
+    <string name="settings_exit_app">Exit APOGEE</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_footer_note">APOGEE v0.1.0-b02a · Desk launch display · No Google services or background telemetry.</string>
+
+    <string name="unit_days">DAYS</string>
+    <string name="unit_hrs">HRS</string>
+    <string name="unit_min">MIN</string>
+    <string name="unit_sec">SEC</string>
+</resources>

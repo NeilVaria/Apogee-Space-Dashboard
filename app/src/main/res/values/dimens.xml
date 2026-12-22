@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4/8/12/16/24 dp grid from DESIGN_SYSTEM.md -->
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">20dp</dimen>
+    <dimen name="space_6">24dp</dimen>
+
+    <dimen name="radius_panel">8dp</dimen>
+    <dimen name="radius_control">4dp</dimen>
+
+    <dimen name="touch_min">48dp</dimen>
+    <dimen name="topbar_height">64dp</dimen>
+    <dimen name="footer_height">46dp</dimen>
+    <dimen name="row_min_height">56dp</dimen>
+    <dimen name="settings_panel_width">420dp</dimen>
+
+    <!-- Typography tuned for 1024x600 at 160 dpi (1024x600 dp landscape) -->
+    <dimen name="text_countdown">44sp</dimen>
+    <dimen name="text_state_large">26sp</dimen>
+    <dimen name="text_hero_title">25sp</dimen>
+    <dimen name="text_heading">21sp</dimen>
+    <dimen name="text_brand">21sp</dimen>
+    <dimen name="text_clock">19sp</dimen>
+    <dimen name="text_row_title">16sp</dimen>
+    <dimen name="text_body">15sp</dimen>
+    <dimen name="text_secondary">13sp</dimen>
+    <dimen name="text_eyebrow">12sp</dimen>
+</resources>

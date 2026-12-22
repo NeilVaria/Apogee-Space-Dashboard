@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/space_6"
+    android:paddingTop="@dimen/space_3"
+    android:paddingRight="@dimen/space_6"
+    android:paddingBottom="@dimen/space_3">
+
+    <!-- Delayed / Hold contextual alert banner -->
+    <LinearLayout
+        android:id="@+id/dashboard_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_3"
+        android:background="@drawable/bg_banner_warn"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="@dimen/space_4"
+        android:paddingTop="@dimen/space_2"
+        android:paddingRight="@dimen/space_3"
+        android:paddingBottom="@dimen/space_2"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/dashboard_banner_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/apogee_warning"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/dashboard_banner_action"
+            style="@style/ApogeeButtonAccent"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginLeft="@dimen/space_3"
+            android:minHeight="40dp"
+            android:text="@string/view_details_action"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Screen header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_3"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/dashboard_title"
+            android:textColor="@color/apogee_text_primary"
+            android:textSize="@dimen/text_heading"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/dashboard_count_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/apogee_text_secondary"
+            android:textSize="@dimen/text_secondary" />
+    </LinearLayout>
+
+    <!-- Loading state -->
+    <LinearLayout
+        android:id="@+id/dashboard_loading_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_panel"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_6"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:indeterminate="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:text="@string/loading_title"
+            android:textColor="@color/apogee_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:gravity="center"
+            android:maxWidth="520dp"
+            android:text="@string/loading_body"
+            android:textColor="@color/apogee_text_secondary"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <!-- Empty state (valid empty schedule, distinct from error) -->
+    <LinearLayout
+        android:id="@+id/dashboard_empty_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_panel"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_6"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/empty_title"
+            android:textColor="@color/apogee_text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:gravity="center"
+            android:maxWidth="540dp"
+            android:text="@string/empty_body"
+            android:textColor="@color/apogee_text_secondary"
+            android:textSize="@dimen/text_body" />
+
+        <Button
+            android:id="@+id/dashboard_empty_refresh"
+            style="@style/ApogeeButtonAccent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_5"
+            android:text="@string/check_again_action" />
+    </LinearLayout>
+
+    <!-- Primary two-column landscape split (57% hero / 43% upcoming list) -->
+    <LinearLayout
+        android:id="@+id/dashboard_content_split"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- Featured mission hero card -->
+        <LinearLayout
+            android:id="@+id/hero_card"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.14"
+            android:background="@drawable/bg_hero_panel"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/space_5"
+            android:paddingTop="@dimen/space_4"
+            android:paddingRight="@dimen/space_5"
+            android:paddingBottom="@dimen/space_4">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/ApogeeTextEyebrow"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/next_launch_eyebrow" />
+
+                <View
+                    android:id="@+id/hero_status_dot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/bg_status_dot" />
+
+                <TextView
+                    android:id="@+id/hero_status_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="7dp"
+                    android:letterSpacing="0.04"
+                    android:textAllCaps="true"
+                    android:textColor="@color/apogee_positive"
+                    android:textSize="@dimen/text_secondary"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/hero_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/apogee_text_primary"
+                android:textSize="@dimen/text_hero_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/hero_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/apogee_text_secondary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/hero_timer_label"
+                style="@style/ApogeeTextEyebrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/timer_label_countdown"
+                android:textColor="@color/apogee_accent" />
+
+            <!-- Live ticking tabular countdown -->
+            <LinearLayout
+                android:id="@+id/hero_countdown_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="top"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/unit_days_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/countdown_days"
+                        style="@style/ApogeeCountdownDigit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/countdown_zero" />
+
+                    <TextView
+                        style="@style/ApogeeCountdownUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unit_days" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/colon_days"
+                    style="@style/ApogeeCountdownDigit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp"
+                    android:text="@string/countdown_colon"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/countdown_hours"
+                        style="@style/ApogeeCountdownDigit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/countdown_zero" />
+
+                    <TextView
+                        style="@style/ApogeeCountdownUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unit_hrs" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/ApogeeCountdownDigit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp"
+                    android:text="@string/countdown_colon"
+                    android:textColor="@color/apogee_text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/countdown_minutes"
+                        style="@style/ApogeeCountdownDigit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/countdown_zero" />
+
+                    <TextView
+                        style="@style/ApogeeCountdownUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unit_min" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/ApogeeCountdownDigit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp"
+                    android:text="@string/countdown_colon"
+                    android:textColor="@color/apogee_text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/countdown_seconds"
+                        style="@style/ApogeeCountdownDigit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/countdown_zero" />
+
+                    <TextView
+                        style="@style/ApogeeCountdownUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unit_sec" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Non-ticking state replacement (Hold / Stale / TBC / Approximate / Awaiting) -->
+            <TextView
+                android:id="@+id/hero_state_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/apogee_warning"
+                android:textSize="@dimen/text_state_large"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/hero_when"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:textColor="@color/apogee_text_primary"
+                android:textSize="@dimen/text_body" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginBottom="@dimen/space_3"
+                android:background="@color/apogee_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingRight="@dimen/space_3">
+
+                    <TextView
+                        android:id="@+id/hero_site"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/hero_location"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="@dimen/text_secondary" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/hero_details_button"
+                    style="@style/ApogeeButtonAccent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mission_details_action" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="@dimen/space_4"
+            android:layout_height="match_parent" />
+
+        <!-- Upcoming launches panel -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.90"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_4"
+                android:paddingRight="@dimen/space_4">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/following_launches_title"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/upcoming_count_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="@dimen/text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/apogee_border" />
+
+            <ScrollView
+                android:id="@+id/upcoming_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fadeScrollbars="false">
+
+                <LinearLayout
+                    android:id="@+id/upcoming_list_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingLeft="@dimen/space_3"
+                    android:paddingTop="@dimen/space_1"
+                    android:paddingRight="@dimen/space_3"
+                    android:paddingBottom="@dimen/space_2" />
+            </ScrollView>
+
+            <TextView
+                android:id="@+id/upcoming_empty_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="@dimen/space_4"
+                android:text="@string/no_further_launches"
+                android:textColor="@color/apogee_text_secondary"
+                android:textSize="@dimen/text_body"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

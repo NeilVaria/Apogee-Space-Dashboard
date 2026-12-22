@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <!-- Minimal orbital ring brandmark matching approved APOGEE_UI_Prototype_v1.2.html -->
+    <path
+        android:pathData="M16,6 A10,10 0 1,1 15.99,6 Z"
+        android:strokeColor="#E6B37D"
+        android:strokeWidth="1.6" />
+    <path
+        android:pathData="M4.5,22.2 C2.8,19.5 6.8,14.2 13.5,10.6 C20.2,7.0 26.8,6.4 28.4,9.1 C30.0,11.8 25.9,17.0 19.2,20.6 C12.5,24.2 6.1,24.9 4.5,22.2 Z"
+        android:strokeColor="#E6B37D"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="#E6B37D"
+        android:pathData="M24.8,9.2 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+</vector>

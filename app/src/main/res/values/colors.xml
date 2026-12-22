@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core visual tokens from DESIGN_SYSTEM.md and approved APOGEE_UI_Prototype_v1.2.html -->
+    <color name="apogee_background">#080D15</color>
+    <color name="apogee_surface">#131E2B</color>
+    <color name="apogee_surface_hero_highlight">#192838</color>
+    <color name="apogee_elevated">#1B2837</color>
+    <color name="apogee_pressed">#2B3D52</color>
+
+    <color name="apogee_text_primary">#E9EDF4</color>
+    <color name="apogee_text_secondary">#A0ADBF</color>
+
+    <color name="apogee_accent">#E6B37D</color>
+    <color name="apogee_accent_border">#AA8057</color>
+    <color name="apogee_accent_fill">#2B241E</color>
+
+    <color name="apogee_positive">#80B69E</color>
+    <color name="apogee_warning">#F2C56D</color>
+    <color name="apogee_negative">#F29A9A</color>
+
+    <color name="apogee_divider">#344354</color>
+    <color name="apogee_border">#263647</color>
+    <color name="apogee_topbar_divider">#263342</color>
+    <color name="apogee_banner_bg">#221F1A</color>
+    <color name="apogee_banner_border">#7A6144</color>
+    <color name="apogee_scrim">#B304080D</color>
+    <color name="apogee_debug_bg">#2E2318</color>
+</resources>

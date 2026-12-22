@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_section_title">DEBUG FIXTURES &amp; DIAGNOSTICS</string>
+    <string name="debug_scenario_hint">Deterministic synthetic launch fixtures (never live data):</string>
+    <string name="debug_probe_title">LL2 HTTPS TLS DIAGNOSTIC (OPT-IN)</string>
+    <string name="debug_probe_button">Run LL2 HTTPS TLS probe</string>
+    <string name="debug_probe_running">Running certificate-validated HTTPS probe…</string>
+    <string name="debug_probe_idle">Not run yet. Performs one strict HTTPS GET to ll.thespacedevs.com/2.3.0 with platform certificate &amp; hostname validation.</string>
+</resources>

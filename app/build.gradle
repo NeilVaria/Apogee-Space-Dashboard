@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'com.apogee.dashboard'
+    compileSdk = 37
+    buildToolsVersion = '36.0.0'
+
+    defaultConfig {
+        applicationId = 'com.apogee.dashboard'
+        minSdk = 22
+        targetSdk = 37
+        versionCode = 1
+        versionName = '0.1.0-b02a'
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+        warningsAsErrors = false
+    }
+}
+
+dependencies {
+    // Pure Android platform APIs in B02/B02A: zero third-party runtime deps, zero GMS.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

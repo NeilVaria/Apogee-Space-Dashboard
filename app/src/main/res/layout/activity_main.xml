@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Minimal V1.0 top bar (future V1.1+ tabs attach to nav slot only when feature-flagged) -->
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/topbar_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/space_6"
+            android:paddingRight="@dimen/space_6">
+
+            <LinearLayout
+                android:id="@+id/brand_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_selectable_row"
+                android:clickable="true"
+                android:contentDescription="@string/brand_content_desc"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingRight="@dimen/space_3">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_apogee_brandmark" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:letterSpacing="0.17"
+                    android:text="@string/app_name"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="@dimen/text_brand"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/space_4"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/header_clock_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="@dimen/text_clock"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/header_clock_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="@dimen/text_eyebrow" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/settings_button"
+                android:layout_width="@dimen/touch_min"
+                android:layout_height="@dimen/touch_min"
+                android:background="@drawable/bg_button_outline"
+                android:contentDescription="@string/settings_button_desc"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_settings_gear" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/apogee_topbar_divider" />
+
+        <!-- Primary screen host -->
+        <FrameLayout
+            android:id="@+id/content_container"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/apogee_topbar_divider" />
+
+        <!-- Persistent freshness & status footer (never hidden per DESIGN_SYSTEM.md) -->
+        <LinearLayout
+            android:id="@+id/footer_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/footer_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/space_6"
+            android:paddingRight="@dimen/space_6">
+
+            <View
+                android:id="@+id/footer_status_dot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_status_dot" />
+
+            <TextView
+                android:id="@+id/footer_condition"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_2"
+                android:textColor="@color/apogee_text_primary"
+                android:textSize="@dimen/text_secondary"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/footer_updated"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_3"
+                android:textColor="@color/apogee_text_secondary"
+                android:textSize="@dimen/text_secondary" />
+
+            <TextView
+                android:id="@+id/footer_synthetic_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_3"
+                android:background="@drawable/bg_chip_debug"
+                android:paddingLeft="8dp"
+                android:paddingTop="2dp"
+                android:paddingRight="8dp"
+                android:paddingBottom="2dp"
+                android:text="@string/footer_synthetic_badge"
+                android:textColor="@color/apogee_accent"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/footer_refresh_button"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minHeight="36dp"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:text="@string/refresh_action"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Settings overlay host -->
+    <FrameLayout
+        android:id="@+id/settings_overlay_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+</FrameLayout>

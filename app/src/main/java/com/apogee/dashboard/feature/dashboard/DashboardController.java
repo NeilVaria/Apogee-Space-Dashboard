@@ -1,0 +1,412 @@
+package com.apogee.dashboard.feature.dashboard;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import com.apogee.dashboard.R;
+import com.apogee.dashboard.core.domain.DashboardEvaluation;
+import com.apogee.dashboard.core.domain.DisplayCategory;
+import com.apogee.dashboard.core.domain.Launch;
+import com.apogee.dashboard.core.domain.LaunchSelector;
+import com.apogee.dashboard.core.domain.LaunchSnapshot;
+import com.apogee.dashboard.core.domain.TimeFormatter;
+import com.apogee.dashboard.core.navigation.ScreenController;
+import com.apogee.dashboard.feature.common.UiColorHelper;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Native Java/XML dashboard screen controller.
+ * Renders featured mission, monotonic-ticked countdown (without bulk rebinding),
+ * upcoming scrollable list, and explicit loading/empty/stale/delayed/hold states.
+ */
+public final class DashboardController implements ScreenController {
+    public interface Callbacks {
+        void onMissionSelected(Launch launch, int currentScrollY);
+
+        void onRefreshRequested();
+    }
+
+    private final Callbacks callbacks;
+
+    private View rootView;
+    private View bannerView;
+    private TextView bannerText;
+    private Button bannerAction;
+    private TextView countLabel;
+
+    private View loadingPanel;
+    private View emptyPanel;
+    private Button emptyRefreshButton;
+    private View contentSplit;
+
+    private View heroCard;
+    private View heroStatusDot;
+    private TextView heroStatusText;
+    private TextView heroTitle;
+    private TextView heroSubtitle;
+    private TextView heroTimerLabel;
+    private View heroCountdownRow;
+    private View unitDaysGroup;
+    private View colonDays;
+    private TextView countdownDays;
+    private TextView countdownHours;
+    private TextView countdownMinutes;
+    private TextView countdownSeconds;
+    private TextView heroStateText;
+    private TextView heroWhen;
+    private TextView heroSite;
+    private TextView heroLocation;
+    private Button heroDetailsButton;
+
+    private TextView upcomingCountLabel;
+    private ScrollView upcomingScroll;
+    private LinearLayout upcomingListContainer;
+    private TextView upcomingEmptyText;
+
+    private String lastVisualKey;
+    private String highlightedLaunchId;
+    private int pendingScrollY;
+
+    public DashboardController(Callbacks callbacks) {
+        this.callbacks = callbacks;
+    }
+
+    public void setInitialState(String highlightedLaunchId, int initialScrollY) {
+        this.highlightedLaunchId = highlightedLaunchId;
+        this.pendingScrollY = Math.max(0, initialScrollY);
+    }
+
+    public int getCurrentScrollY() {
+        return upcomingScroll != null ? upcomingScroll.getScrollY() : pendingScrollY;
+    }
+
+    @Override
+    public void attach(ViewGroup container) {
+        LayoutInflater inflater = LayoutInflater.from(container.getContext());
+        rootView = inflater.inflate(R.layout.view_dashboard, container, false);
+        container.removeAllViews();
+        container.addView(rootView);
+
+        bannerView = rootView.findViewById(R.id.dashboard_banner);
+        bannerText = rootView.findViewById(R.id.dashboard_banner_text);
+        bannerAction = rootView.findViewById(R.id.dashboard_banner_action);
+        countLabel = rootView.findViewById(R.id.dashboard_count_label);
+
+        loadingPanel = rootView.findViewById(R.id.dashboard_loading_panel);
+        emptyPanel = rootView.findViewById(R.id.dashboard_empty_panel);
+        emptyRefreshButton = rootView.findViewById(R.id.dashboard_empty_refresh);
+        contentSplit = rootView.findViewById(R.id.dashboard_content_split);
+
+        heroCard = rootView.findViewById(R.id.hero_card);
+        heroStatusDot = rootView.findViewById(R.id.hero_status_dot);
+        heroStatusText = rootView.findViewById(R.id.hero_status_text);
+        heroTitle = rootView.findViewById(R.id.hero_title);
+        heroSubtitle = rootView.findViewById(R.id.hero_subtitle);
+        heroTimerLabel = rootView.findViewById(R.id.hero_timer_label);
+        heroCountdownRow = rootView.findViewById(R.id.hero_countdown_row);
+        unitDaysGroup = rootView.findViewById(R.id.unit_days_group);
+        colonDays = rootView.findViewById(R.id.colon_days);
+        countdownDays = rootView.findViewById(R.id.countdown_days);
+        countdownHours = rootView.findViewById(R.id.countdown_hours);
+        countdownMinutes = rootView.findViewById(R.id.countdown_minutes);
+        countdownSeconds = rootView.findViewById(R.id.countdown_seconds);
+        heroStateText = rootView.findViewById(R.id.hero_state_text);
+        heroWhen = rootView.findViewById(R.id.hero_when);
+        heroSite = rootView.findViewById(R.id.hero_site);
+        heroLocation = rootView.findViewById(R.id.hero_location);
+        heroDetailsButton = rootView.findViewById(R.id.hero_details_button);
+
+        upcomingCountLabel = rootView.findViewById(R.id.upcoming_count_label);
+        upcomingScroll = rootView.findViewById(R.id.upcoming_scroll);
+        upcomingListContainer = rootView.findViewById(R.id.upcoming_list_container);
+        upcomingEmptyText = rootView.findViewById(R.id.upcoming_empty_text);
+
+        emptyRefreshButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                callbacks.onRefreshRequested();
+            }
+        });
+        lastVisualKey = null;
+    }
+
+    @Override
+    public void detach() {
+        if (upcomingScroll != null) {
+            pendingScrollY = upcomingScroll.getScrollY();
+        }
+        rootView = null;
+        upcomingScroll = null;
+        upcomingListContainer = null;
+        lastVisualKey = null;
+    }
+
+    @Override
+    public void onResume() {
+    }
+
+    @Override
+    public void onPause() {
+        if (upcomingScroll != null) {
+            pendingScrollY = upcomingScroll.getScrollY();
+        }
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        return false;
+    }
+
+    public void renderFull(LaunchSnapshot snapshot, long nowUtc) {
+        if (rootView == null) {
+            return;
+        }
+        DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
+        lastVisualKey = buildVisualKey(snapshot, eval);
+        bindEvaluation(snapshot, eval, nowUtc);
+    }
+
+    /**
+     * Updates only the countdown digits on 1 Hz ticks without rebinding the full layout,
+     * falling back to a full rebind only if the featured launch or display category transitions.
+     */
+    public void onTick(LaunchSnapshot snapshot, long nowUtc) {
+        if (rootView == null) {
+            return;
+        }
+        DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
+        String key = buildVisualKey(snapshot, eval);
+        if (!key.equals(lastVisualKey)) {
+            lastVisualKey = key;
+            bindEvaluation(snapshot, eval, nowUtc);
+            return;
+        }
+        if (eval.isCountdownActive()) {
+            bindCountdownDigits(eval.getCountdownSeconds());
+        }
+    }
+
+    private void bindEvaluation(final LaunchSnapshot snapshot, DashboardEvaluation eval, long nowUtc) {
+        Context context = rootView.getContext();
+        DisplayCategory category = eval.getDisplayCategory();
+
+        bindBanner(snapshot);
+
+        if (category == DisplayCategory.LOADING) {
+            countLabel.setText(R.string.footer_condition_loading);
+            loadingPanel.setVisibility(View.VISIBLE);
+            emptyPanel.setVisibility(View.GONE);
+            contentSplit.setVisibility(View.GONE);
+            return;
+        }
+
+        if (category == DisplayCategory.EMPTY || eval.getFeatured() == null) {
+            countLabel.setText(R.string.dashboard_empty_count);
+            loadingPanel.setVisibility(View.GONE);
+            emptyPanel.setVisibility(View.VISIBLE);
+            contentSplit.setVisibility(View.GONE);
+            return;
+        }
+
+        loadingPanel.setVisibility(View.GONE);
+        emptyPanel.setVisibility(View.GONE);
+        contentSplit.setVisibility(View.VISIBLE);
+
+        int total = eval.getAllCandidates().size();
+        countLabel.setText(String.format(
+                Locale.UK, "%d %s · UK time", total, total == 1 ? "mission" : "missions"));
+
+        final Launch featured = eval.getFeatured();
+        bindHeroCard(context, featured, eval, nowUtc);
+        bindUpcomingList(context, eval.getUpcomingFollowing(), nowUtc);
+
+        if (pendingScrollY > 0 && upcomingScroll != null) {
+            final int targetY = pendingScrollY;
+            upcomingScroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (upcomingScroll != null) {
+                        upcomingScroll.scrollTo(0, targetY);
+                    }
+                }
+            });
+        }
+    }
+
+    private void bindBanner(final LaunchSnapshot snapshot) {
+        if (snapshot != null && snapshot.getNoticeBanner() != null
+                && !snapshot.getNoticeBanner().trim().isEmpty()) {
+            bannerView.setVisibility(View.VISIBLE);
+            bannerText.setText(snapshot.getNoticeBanner());
+            final Launch target = snapshot.findById(snapshot.getNoticeLaunchId());
+            if (target != null) {
+                bannerAction.setVisibility(View.VISIBLE);
+                bannerAction.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        callbacks.onMissionSelected(target, getCurrentScrollY());
+                    }
+                });
+            } else {
+                bannerAction.setVisibility(View.GONE);
+            }
+        } else {
+            bannerView.setVisibility(View.GONE);
+        }
+    }
+
+    private void bindHeroCard(
+            Context context,
+            final Launch featured,
+            DashboardEvaluation eval,
+            long nowUtc) {
+        UiColorHelper.StatusBadge badge = UiColorHelper.badgeFor(featured, nowUtc);
+        heroStatusDot.setBackgroundResource(badge.dotDrawableRes);
+        heroStatusText.setText(badge.labelRes);
+        heroStatusText.setTextColor(UiColorHelper.getColor(context, badge.textColorRes));
+
+        heroTitle.setText(featured.getName());
+        String provider = featured.getProvider() != null
+                ? featured.getProvider()
+                : context.getString(R.string.provider_unavailable);
+        String rocket = featured.getRocket() != null
+                ? featured.getRocket()
+                : context.getString(R.string.vehicle_unavailable);
+        heroSubtitle.setText(context.getString(R.string.hero_subtitle_format, provider, rocket));
+
+        if (eval.isCountdownActive()) {
+            heroTimerLabel.setText(R.string.timer_label_countdown);
+            heroCountdownRow.setVisibility(View.VISIBLE);
+            heroStateText.setVisibility(View.GONE);
+            bindCountdownDigits(eval.getCountdownSeconds());
+        } else {
+            heroTimerLabel.setText(R.string.timer_label_planned);
+            heroCountdownRow.setVisibility(View.GONE);
+            heroStateText.setVisibility(View.VISIBLE);
+            heroStateText.setText(resolveStateCopy(context, eval));
+        }
+
+        heroWhen.setText(TimeFormatter.formatLaunchScheduleSummary(featured));
+
+        heroSite.setText(featured.getSite() != null
+                ? featured.getSite()
+                : context.getString(R.string.site_unavailable));
+        heroLocation.setText(featured.getLocation() != null ? featured.getLocation() : "");
+        heroLocation.setVisibility(
+                featured.getLocation() != null && !featured.getLocation().isEmpty()
+                        ? View.VISIBLE
+                        : View.GONE);
+
+        View.OnClickListener openFeatured = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                callbacks.onMissionSelected(featured, getCurrentScrollY());
+            }
+        };
+        heroCard.setOnClickListener(openFeatured);
+        heroDetailsButton.setOnClickListener(openFeatured);
+    }
+
+    private void bindCountdownDigits(long totalSeconds) {
+        TimeFormatter.CountdownParts parts = TimeFormatter.splitCountdown(totalSeconds);
+        int daysVisibility = parts.showDays ? View.VISIBLE : View.GONE;
+        unitDaysGroup.setVisibility(daysVisibility);
+        colonDays.setVisibility(daysVisibility);
+        if (parts.showDays) {
+            countdownDays.setText(String.format(Locale.UK, "%02d", parts.days));
+        }
+        countdownHours.setText(String.format(Locale.UK, "%02d", parts.hours));
+        countdownMinutes.setText(String.format(Locale.UK, "%02d", parts.minutes));
+        countdownSeconds.setText(String.format(Locale.UK, "%02d", parts.seconds));
+    }
+
+    private String resolveStateCopy(Context context, DashboardEvaluation eval) {
+        switch (eval.getDisplayCategory()) {
+            case CLOCK_WARNING:
+                return context.getString(R.string.state_clock_warning);
+            case HOLD:
+                return context.getString(R.string.state_countdown_hold);
+            case STALE:
+                return eval.isVeryStale()
+                        ? context.getString(R.string.state_very_stale)
+                        : context.getString(R.string.state_last_known);
+            case AWAITING_UPDATE:
+                return context.getString(R.string.state_awaiting_update);
+            case IN_FLIGHT:
+                return context.getString(R.string.state_in_flight);
+            case TIME_TBC:
+                return context.getString(R.string.state_time_tbc);
+            case DATE_APPROXIMATE:
+                return context.getString(R.string.state_date_approximate);
+            case STATUS_UNCONFIRMED:
+            default:
+                return context.getString(R.string.state_unconfirmed);
+        }
+    }
+
+    private void bindUpcomingList(Context context, List<Launch> following, long nowUtc) {
+        upcomingListContainer.removeAllViews();
+        upcomingCountLabel.setText(String.format(Locale.UK, "%d queued", following.size()));
+        if (following.isEmpty()) {
+            upcomingEmptyText.setVisibility(View.VISIBLE);
+            return;
+        }
+        upcomingEmptyText.setVisibility(View.GONE);
+        LayoutInflater inflater = LayoutInflater.from(context);
+        int size = following.size();
+        for (int i = 0; i < size; i++) {
+            final Launch launch = following.get(i);
+            View item = inflater.inflate(R.layout.item_upcoming_launch, upcomingListContainer, false);
+            View rowRoot = item.findViewById(R.id.row_root);
+            View statusDot = item.findViewById(R.id.row_status_dot);
+            TextView title = item.findViewById(R.id.row_title);
+            TextView subtitle = item.findViewById(R.id.row_subtitle);
+            TextView timePrimary = item.findViewById(R.id.row_time_primary);
+            TextView timeSecondary = item.findViewById(R.id.row_time_secondary);
+            View divider = item.findViewById(R.id.row_divider);
+
+            UiColorHelper.StatusBadge badge = UiColorHelper.badgeFor(launch, nowUtc);
+            statusDot.setBackgroundResource(badge.dotDrawableRes);
+            title.setText(launch.getName());
+            String provider = launch.getProvider() != null
+                    ? launch.getProvider()
+                    : context.getString(R.string.provider_unavailable);
+            String rocket = launch.getRocket() != null
+                    ? launch.getRocket()
+                    : context.getString(R.string.vehicle_unavailable);
+            subtitle.setText(context.getString(R.string.row_subtitle_format, provider, rocket));
+            timePrimary.setText(TimeFormatter.formatRowPrimaryTime(launch));
+            timeSecondary.setText(TimeFormatter.formatRowSecondaryDate(launch, nowUtc));
+            divider.setVisibility(i == size - 1 ? View.GONE : View.VISIBLE);
+            rowRoot.setSelected(launch.getId().equals(highlightedLaunchId));
+
+            rowRoot.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    callbacks.onMissionSelected(launch, getCurrentScrollY());
+                }
+            });
+            upcomingListContainer.addView(item);
+        }
+    }
+
+    public static String buildVisualKey(LaunchSnapshot snapshot, DashboardEvaluation eval) {
+        String featuredId = eval.getFeatured() != null ? eval.getFeatured().getId() : "none";
+        String featuredStatus = eval.getFeatured() != null
+                ? eval.getFeatured().getStatus().name()
+                : "none";
+        long fetchedAt = snapshot != null ? snapshot.getFetchedAtUtc() : 0L;
+        String banner = snapshot != null && snapshot.getNoticeBanner() != null
+                ? snapshot.getNoticeBanner()
+                : "";
+        return fetchedAt + "|" + featuredId + "|" + featuredStatus + "|"
+                + eval.getDisplayCategory().name() + "|" + eval.isVeryStale() + "|"
+                + eval.getAllCandidates().size() + "|" + banner;
+    }
+}

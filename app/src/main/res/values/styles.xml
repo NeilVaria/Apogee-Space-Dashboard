@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Apogee" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/apogee_background</item>
+        <item name="android:colorBackground">@color/apogee_background</item>
+        <item name="android:statusBarColor">@color/apogee_background</item>
+        <item name="android:navigationBarColor">@color/apogee_background</item>
+        <item name="android:textColorPrimary">@color/apogee_text_primary</item>
+        <item name="android:textColorSecondary">@color/apogee_text_secondary</item>
+    </style>
+
+    <style name="ApogeeTextEyebrow">
+        <item name="android:textSize">@dimen/text_eyebrow</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/apogee_text_secondary</item>
+        <item name="android:letterSpacing">0.10</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="ApogeeCountdownDigit">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/text_countdown</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/apogee_text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="ApogeeCountdownUnit">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/apogee_text_secondary</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="ApogeeButtonOutline">
+        <item name="android:background">@drawable/bg_button_outline</item>
+        <item name="android:textColor">@color/apogee_text_primary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="ApogeeButtonAccent" parent="ApogeeButtonOutline">
+        <item name="android:background">@drawable/bg_button_accent</item>
+        <item name="android:textColor">@color/apogee_accent</item>
+    </style>
+</resources>
