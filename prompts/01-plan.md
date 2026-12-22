@@ -1,0 +1,4 @@
+# Plan one ticket
+Read AGENTS.md, STATUS.md, BACKLOG.md ticket [ID], linked requirements and tests. Do not edit yet. Describe goal, exclusions, current code state, dependencies, assumptions, affected files, proposed approach, minimal tests and physical checks. Identify API25, offline, rate limit, lifecycle and RAM risks relevant to this ticket. Suggest the smallest independently shippable slice. Ask before changing OS/toolchain/architecture/signing or undertaking destructive work. Wait for approval of plan if requested. Distinguish observed facts from guesses.
+
+Apply AI_WORKFLOW scope lock: record named writer/reviewer, baseline, allowed paths, exclusions and approvals. Do not widen scope or amend unrelated specs without approval. Use evidence/HANDOFF_TEMPLATE.md for exact commands/results, screenshots or fixture evidence, failed hypotheses and why rejected. Review full Git diff including untracked paths; report gaps.

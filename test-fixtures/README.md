@@ -1,0 +1,4 @@
+# Synthetic normalized scenarios
+JSON files contain invented mission names and fixed fake clock, not live schedule or LL2 payloads. Test runner not implemented. The envelope is fixture-only: scenario, nowUtc, snapshot (internal schema), expected. All UTC timestamps are epoch millis. Add captured external-shape sanitized fixtures only after schema verification at B03. Do not bundle fixtures as live data in release.
+
+v1.1: six fixture expectations now complete (featuredId, countdownSeconds, focus, stale, status, display). Display is a reference assertion label, not final UI copy. Run host gate in scripts/README.md. The fixed clock represents simulated time, not a real upcoming mission. Normalized schema in contracts/snapshot.schema.json is authoritative for structure; API_CONTRACTS is authoritative for behavior. B03 must verify upstream LL2 payload before capture and test actual Java behavior independently.

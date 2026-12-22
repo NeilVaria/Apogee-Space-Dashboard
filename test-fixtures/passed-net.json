@@ -1,0 +1,39 @@
+{
+  "scenario": "passed-net",
+  "synthetic": true,
+  "nowUtc": 1798027200000,
+  "snapshot": {
+    "schemaVersion": 1,
+    "fetchedAtUtc": 1798027140000,
+    "source": "LL2",
+    "partial": false,
+    "launches": [
+      {
+        "id": "fixture-6",
+        "name": "Example Mission Pending Update",
+        "provider": "Example Provider",
+        "rocket": "Example Vehicle",
+        "site": "Example Pad",
+        "location": "Example Site",
+        "missionName": null,
+        "description": null,
+        "orbit": null,
+        "netUtc": 1798027140000,
+        "windowStartUtc": null,
+        "windowEndUtc": null,
+        "sourceUpdatedUtc": null,
+        "precision": "EXACT",
+        "status": "SCHEDULED",
+        "sourceStatus": null
+      }
+    ]
+  },
+  "expected": {
+    "countdownSeconds": null,
+    "focus": false,
+    "display": "Awaiting status update",
+    "featuredId": "fixture-6",
+    "stale": false,
+    "status": "SCHEDULED"
+  }
+}

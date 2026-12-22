@@ -1,0 +1,39 @@
+{
+  "scenario": "stale",
+  "synthetic": true,
+  "nowUtc": 1798027200000,
+  "snapshot": {
+    "schemaVersion": 1,
+    "fetchedAtUtc": 1798020000000,
+    "source": "LL2",
+    "partial": false,
+    "launches": [
+      {
+        "id": "fixture-7",
+        "name": "Example Mission Stale",
+        "provider": "Example Provider",
+        "rocket": "Example Vehicle",
+        "site": "Example Pad",
+        "location": "Example Site",
+        "missionName": null,
+        "description": null,
+        "orbit": null,
+        "netUtc": 1798029000000,
+        "windowStartUtc": null,
+        "windowEndUtc": null,
+        "sourceUpdatedUtc": null,
+        "precision": "EXACT",
+        "status": "SCHEDULED",
+        "sourceStatus": null
+      }
+    ]
+  },
+  "expected": {
+    "countdownSeconds": null,
+    "focus": false,
+    "stale": true,
+    "featuredId": "fixture-7",
+    "status": "SCHEDULED",
+    "display": "Last known schedule"
+  }
+}

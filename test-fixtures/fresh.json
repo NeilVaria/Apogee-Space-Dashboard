@@ -1,0 +1,57 @@
+{
+  "scenario": "fresh",
+  "synthetic": true,
+  "nowUtc": 1798027200000,
+  "snapshot": {
+    "schemaVersion": 1,
+    "fetchedAtUtc": 1798027140000,
+    "source": "LL2",
+    "partial": false,
+    "launches": [
+      {
+        "id": "fixture-1",
+        "name": "Example Mission One",
+        "provider": "Example Provider",
+        "rocket": "Example Vehicle",
+        "site": "Example Pad",
+        "location": "Example Site",
+        "missionName": null,
+        "description": null,
+        "orbit": null,
+        "netUtc": 1798029000000,
+        "windowStartUtc": null,
+        "windowEndUtc": null,
+        "sourceUpdatedUtc": null,
+        "precision": "EXACT",
+        "status": "SCHEDULED",
+        "sourceStatus": null
+      },
+      {
+        "id": "fixture-2",
+        "name": "Example Mission Two",
+        "provider": "Example Provider",
+        "rocket": "Example Vehicle",
+        "site": "Example Pad",
+        "location": "Example Site",
+        "missionName": null,
+        "description": null,
+        "orbit": null,
+        "netUtc": 1798113600000,
+        "windowStartUtc": null,
+        "windowEndUtc": null,
+        "sourceUpdatedUtc": null,
+        "precision": "DAY",
+        "status": "SCHEDULED",
+        "sourceStatus": null
+      }
+    ]
+  },
+  "expected": {
+    "featuredId": "fixture-1",
+    "countdownSeconds": 1800,
+    "focus": true,
+    "stale": false,
+    "status": "SCHEDULED",
+    "display": "Countdown"
+  }
+}

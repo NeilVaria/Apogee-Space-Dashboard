@@ -1,0 +1,2 @@
+# Host only, never added to APK. Modern desktop Python environment.
+jsonschema==4.26.0

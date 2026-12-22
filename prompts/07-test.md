@@ -1,0 +1,2 @@
+# QA task
+For [ID/build], map requirement IDs to TEST_PLAN and ACCEPTANCE. Generate deterministic test cases covering happy path, nulls, time precision/DST, passed NET, held/cancelled, expired cache, errors, rate limiter/restart, process lifecycle and relevant UI limits. Prefer fake clocks/transport; no production API stress. Execute available tests, separate automated vs physical evidence, list PASS/FAIL/BLOCKED/NOT RUN with reason. Do not infer a test passed. Record performance actuals using PERFORMANCE protocol. Identify release blockers and next smallest reproduction.

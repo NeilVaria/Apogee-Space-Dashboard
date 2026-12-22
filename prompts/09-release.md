@@ -1,0 +1,2 @@
+# Release readiness
+Audit [candidate commit/APK] against ACCEPTANCE, RELEASE, SECURITY, PERFORMANCE and STATUS. Read actual test evidence. Report C00–C07 pass/fail/blocked, confirmed package/signing/hash, compatibility, offline behavior, limitations and safe recovery. Don't claim physical proof without it. Identify blockers and allowed scope reduction (user approval needed). If ready, draft recipient card and maintainer rollback steps; do not sign, publish, install or alter device without authorization. Never waive unsafe hardware, untrusted TLS or misleading schedule state.

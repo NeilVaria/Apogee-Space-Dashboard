@@ -1,0 +1,57 @@
+{
+  "scenario": "uncertain",
+  "synthetic": true,
+  "nowUtc": 1798027200000,
+  "snapshot": {
+    "schemaVersion": 1,
+    "fetchedAtUtc": 1798027140000,
+    "source": "LL2",
+    "partial": false,
+    "launches": [
+      {
+        "id": "fixture-3",
+        "name": "Example Mission Approximate",
+        "provider": "Example Provider",
+        "rocket": "Example Vehicle",
+        "site": "Example Pad",
+        "location": "Example Site",
+        "missionName": null,
+        "description": null,
+        "orbit": null,
+        "netUtc": 1798113600000,
+        "windowStartUtc": null,
+        "windowEndUtc": null,
+        "sourceUpdatedUtc": null,
+        "precision": "DAY",
+        "status": "SCHEDULED",
+        "sourceStatus": null
+      },
+      {
+        "id": "fixture-4",
+        "name": "Example Mission Unknown",
+        "provider": "Example Provider",
+        "rocket": "Example Vehicle",
+        "site": "Example Pad",
+        "location": "Example Site",
+        "missionName": null,
+        "description": null,
+        "orbit": null,
+        "netUtc": null,
+        "windowStartUtc": null,
+        "windowEndUtc": null,
+        "sourceUpdatedUtc": null,
+        "precision": "UNKNOWN",
+        "status": "UNKNOWN",
+        "sourceStatus": null
+      }
+    ]
+  },
+  "expected": {
+    "featuredId": "fixture-3",
+    "countdownSeconds": null,
+    "focus": false,
+    "stale": false,
+    "status": "SCHEDULED",
+    "display": "Date approximate"
+  }
+}

@@ -1,0 +1,2 @@
+# ADR-003 — Separate device provisioning
+Status: Proposed. Decision: treat OS, root, recovery and kiosk policy as separate authorized work; start with a normal fullscreen app. Alternatives: custom launcher/system app, managed lock task, full ROM replacement. Consequences: reboot may require manual launch; lower risk for Christmas. Verify recovery and safe charger/battery. Only enable device-owner/HOME changes through explicit user decision, tested escape and rollback.

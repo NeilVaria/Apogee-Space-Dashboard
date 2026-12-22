@@ -1,0 +1,2 @@
+# ADR-001 — Native Views
+Status: Proposed. Context: 1GB on API25 target. Decision: Java/XML platform Views with minimal deps. Alternatives: Compose, WebView/PWA, Kotlin Views. Consequences: fewer runtime dependencies; more manual state/navigation; API25 date handling needs care. Validate scaffold boot, screenshot and performance on target. Kotlin Views can be chosen if measured and approved. Do not assume exact memory savings.

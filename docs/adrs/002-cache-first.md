@@ -1,0 +1,2 @@
+# ADR-002 — Cache-first single feed
+Status: Proposed. Decision: one LL2 upcoming page, versioned atomic normalized snapshot, foreground scheduler with persisted attempts. Alternatives: database, backend, periodic background service, per-mission details. Consequences: bounded scope, offline details limited to list fields; upcoming disappearance is not outcome. Validate schema, quota and cache fault tests before dashboard. See API_CONTRACTS.

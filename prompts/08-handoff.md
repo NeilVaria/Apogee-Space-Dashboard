@@ -1,0 +1,4 @@
+# Session handoff
+Summarize work on [ID] into docs/STATUS.md: branch/commit (or uncommitted), requirements, code/files changed, commands/tests actual results, evidence paths, hardware/API assumptions, decisions and reasons, remaining bugs, user approvals needed, next ticket. Keep concise and self-contained. Include links to relevant docs rather than repeat them. Do not include secrets or raw logs. End with a copy-ready instruction for the next model naming task and scope; do not automatically start work.
+
+Apply AI_WORKFLOW scope lock: record named writer/reviewer, baseline, allowed paths, exclusions and approvals. Do not widen scope or amend unrelated specs without approval. Use evidence/HANDOFF_TEMPLATE.md for exact commands/results, screenshots or fixture evidence, failed hypotheses and why rejected. Review full Git diff including untracked paths; report gaps.

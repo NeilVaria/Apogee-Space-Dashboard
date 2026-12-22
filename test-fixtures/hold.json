@@ -1,0 +1,39 @@
+{
+  "scenario": "hold",
+  "synthetic": true,
+  "nowUtc": 1798027200000,
+  "snapshot": {
+    "schemaVersion": 1,
+    "fetchedAtUtc": 1798027140000,
+    "source": "LL2",
+    "partial": false,
+    "launches": [
+      {
+        "id": "fixture-5",
+        "name": "Example Mission On Hold",
+        "provider": "Example Provider",
+        "rocket": "Example Vehicle",
+        "site": "Example Pad",
+        "location": "Example Site",
+        "missionName": null,
+        "description": null,
+        "orbit": null,
+        "netUtc": 1798028100000,
+        "windowStartUtc": null,
+        "windowEndUtc": null,
+        "sourceUpdatedUtc": null,
+        "precision": "EXACT",
+        "status": "HOLD",
+        "sourceStatus": null
+      }
+    ]
+  },
+  "expected": {
+    "countdownSeconds": null,
+    "focus": false,
+    "status": "HOLD",
+    "featuredId": "fixture-5",
+    "stale": false,
+    "display": "On hold"
+  }
+}

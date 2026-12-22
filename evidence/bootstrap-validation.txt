@@ -1,0 +1,32 @@
+APOGEE v1.1 host validation — 22 December 2026
+Scope: host fixture gate only; no Android app, device, live network or CI run.
+Python 3.12.16
+jsonschema 4.26.0
+
+$ python3 scripts/check_fixtures.py
+PASS empty: No upcoming launches, countdown=None, focus=False
+PASS fresh: Countdown, countdown=1800, focus=True
+PASS hold: On hold, countdown=None, focus=False
+PASS passed-net: Awaiting status update, countdown=None, focus=False
+PASS stale: Last known schedule, countdown=None, focus=False
+PASS uncertain: Date approximate, countdown=None, focus=False
+Host fixture gate: 6 scenario files; 0 failure(s).
+exit=0
+
+$ python3 -m unittest discover -s scripts -p test_*.py -v
+test_all_required_scenarios (test_check_fixtures.FixtureGateTests.test_all_required_scenarios) ... ok
+test_clock_rollback_and_stale_boundary (test_check_fixtures.FixtureGateTests.test_clock_rollback_and_stale_boundary) ... ok
+test_reject_bad_enum (test_check_fixtures.FixtureGateTests.test_reject_bad_enum) ... ok
+test_reject_duplicate_id (test_check_fixtures.FixtureGateTests.test_reject_duplicate_id) ... ok
+test_reject_inverted_window (test_check_fixtures.FixtureGateTests.test_reject_inverted_window) ... ok
+test_reject_missing_and_extra_fields (test_check_fixtures.FixtureGateTests.test_reject_missing_and_extra_fields) ... ok
+test_reject_non_synthetic (test_check_fixtures.FixtureGateTests.test_reject_non_synthetic) ... ok
+test_reject_wrong_expectation (test_check_fixtures.FixtureGateTests.test_reject_wrong_expectation) ... ok
+test_tie_break (test_check_fixtures.FixtureGateTests.test_tie_break) ... ok
+test_zero_and_terminal (test_check_fixtures.FixtureGateTests.test_zero_and_terminal) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.005s
+
+OK
+exit=0
