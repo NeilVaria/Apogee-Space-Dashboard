@@ -1,13 +1,13 @@
 # Device verification and deployment guide
 
-Windows PC + WSL proposed. Use Windows Android platform-tools directly or pass USB device to WSL2 using verified usbipd-win documentation and permissions. Choose one ADB server at a time; confirm correct device and authorization. This is not a flashing guide.
+Use Windows Android Studio, Gradle wrapper, SDK platform-tools and Python. Use one ADB server and verify the device and authorization.
 
 ## G0: non-destructive inventory
 Physically inspect tablet, charger, connector and battery condition. If swelling, heat, damage or unstable charging, stop using it. Enable USB debugging manually only on private device if desired. Connect cable with data support, authorize debugging prompt. On host:
-```bash
+```powershell
 adb devices -l
 # replace this placeholder with verified device ID; never publish actual serial
-SERIAL="<verified_serial>"
+$SERIAL = "<verified_serial>"
 adb -s "$SERIAL" shell getprop ro.product.model
 adb -s "$SERIAL" shell getprop ro.product.device
 adb -s "$SERIAL" shell getprop ro.product.name
@@ -20,18 +20,17 @@ adb -s "$SERIAL" shell cat /proc/meminfo
 adb -s "$SERIAL" shell df /data
 adb -s "$SERIAL" shell dumpsys battery
 ```
-Record sanitized values in STATUS; keep raw evidence locally. Verify actual build and supported ROM candidate against trustworthy device-specific documentation. WSL path details depend on host/drivers. No bootloader status inferred solely from these properties. No user data collection.
+Record sanitized values in STATUS and keep evidence local. Confirm the exact device and firmware before any operation.
 
-## G1: decide OS separately
-- Keep stock if viable for a prototype; do not delete system packages or flash by default. Proposed LineageOS 14.1 is unverified, obsolete and unofficial for this target until evidence confirms provenance, hardware support and exact procedure. Establish backup, rollback and recovery availability, exact variant, ROM hash/source, known bugs, and explicit authorization before actions.
-- If firmware remains older than API25, use API25 emulator/A11 fallback while documenting whether lower SDK is viable. No arbitrary minSdk reduction. Never patch TLS trust to make network work.
-- Avoid device-owner provisioning before reliable recovery. Full-screen app first; optional manually chosen HOME role only with tested exit and recovery. Reboot may still require unlock/manual open; document actual behavior.
+## G1: stock Fire OS
+
+Retain Fire OS 5.3.6.4 on ford. Package and settings changes require separate approval and rollback. Keep Fire Launcher available. Use a normal app launch with app-controlled landscape, fullscreen and display wake behavior. Reboot may require unlocking and reopening manually.
 
 ## G2: install/test when app exists
-```bash
+```powershell
 adb -s "$SERIAL" install -r path/to/verified-debug.apk
 adb -s "$SERIAL" shell am start -W -n com.apogee.dashboard/.MainActivity
-adb -s "$SERIAL" exec-out screencap -p > evidence/dashboard.png
+adb -s "$SERIAL" exec-out screencap -p > evidence/dashboard.png # PowerShell 7.4+ preserves native binary output
 adb -s "$SERIAL" logcat -d -t 500 > evidence/logcat-local.txt
 ```
 Only install after user approval, with exact APK and package verification; -r preserves app data only for compatible signature/package. Never automatically uninstall on signature mismatch. Use scrcpy on PC if supported for visual testing; turn off mirroring for performance runs. Logcat may contain personal data; sanitize before sharing. Normal debug builds only during development; release signed separately. Revoke USB debugging authorizations or disable debugging before gifting, verify recovery instructions still practical. No network ADB.

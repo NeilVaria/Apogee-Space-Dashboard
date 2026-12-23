@@ -6,7 +6,7 @@ APOGEE makes upcoming space launches understandable at a glance, then lets a spa
 
 ## Start here
 
-1. Extract this folder on the development PC. Open it in your editor or WSL. Read [AGENTS.md](AGENTS.md) and [GEMINI.md](GEMINI.md).
+1. Extract this folder on the development PC. Open it in Android Studio on Windows. Read [AGENTS.md](AGENTS.md) and [GEMINI.md](GEMINI.md).
 2. Read [product requirements](docs/PRODUCT_REQUIREMENTS.md), [assumptions and gates](docs/ASSUMPTIONS.md), and [device setup](docs/DEVICE_SETUP.md).
 3. Verify the existing tablet non-destructively. Record evidence in [STATUS](docs/STATUS.md); never flash based on the model name alone.
 4. Run the host fixture gate from the repository root (see [scripts](scripts/README.md)). Approve architecture and first UX wireframe; start B00, then B01/B02 and early B02A device slice.

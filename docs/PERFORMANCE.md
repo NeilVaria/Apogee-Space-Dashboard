@@ -1,6 +1,6 @@
 # Performance budgets (proposed, not measured)
 
-Measure release APK on physically verified ford, record OS build, free storage, resolution/density, charging and brightness, cache size and network scenario. API25 emulator is a compatibility check only. Baseline before adding features; compare same scenario.
+Measure release APK on physically verified ford, record OS build, free storage, resolution/density, charging and brightness, cache size and network scenario. API 22 emulator is a compatibility check only. Baseline before adding features; compare same scenario.
 
 | Metric | Target | Release concern / measurement |
 |---|---|---|

@@ -18,13 +18,13 @@ V1.0 P0 gates (`C00–C07`) remain mandatory and unchanged for every subsequent 
 
 | Gate | Release & feature IDs | Evidence / pass condition |
 |---|---|---|
-| C08 Dashboard & Launches | V1.1 (`A01,A02,A04,A08,A10,B01,B03,B04,B06,B09,B11,B16`) | T17, T19–T28; freshness indicator cannot be hidden; rotation never interrupts detail/settings; API25 local reminders survive reboot/tz and suppress stale alarms; QR decodes exact verified HTTPS URL; bounded history & local search within RAM/storage budget |
+| C08 Dashboard & Launches | V1.1 (`A01,A02,A04,A08,A10,B01,B03,B04,B06,B09,B11,B16`) | T17, T19–T28; freshness indicator cannot be hidden; rotation never interrupts detail/settings; API 22 local reminders survive reboot/tz and suppress stale alarms; QR decodes exact verified HTTPS URL; bounded history & local search within RAM/storage budget |
 | C09 Mission Depth & SpaceX | V1.2 (`C02–C05,C11,D02–D05,D09`) | T29–T35; payload/booster/recovery provenance & planned-vs-confirmed distinction verified; Starship milestones honest on uncertainty; leaderboard/stats declare as-of date, scope, and ties; LL2 central quota respected |
 | C10 Explore & Track | V1.3 (`E01,E03,E04,F02,F03,G01,H01,H04`) | T36–T42; rocket comparison unit equivalence & proportional scale; SGP4 position/passes validated against reference ephemerides with stale suppression & no GPS; APOD downsampled/capped cache + video/copyright fallback; SNAPI attribution without full-article copy; offline history missing-day state |
 
 P0 stopper: unsafe device, incompatible/unverified firmware, TLS bypass, crash/ANR in common workflows, data loss on transient failure, misleading countdown/outcome, unusable UI, no safe exit, signing mismatch, unverified build artifact. Reduced-scope alternative requires user agreement, but never waive safety, trust, data integrity or transparent labeling.
 
 ## Definition of done for each PR
-Clear task ID; code and relevant docs changed; tests added/updated; local commands/results recorded; physical tests when required explicitly PASS/FAIL/BLOCKED; screenshot before/after for UI; no secrets; no changes outside scope without approval; perf and API25 risks reviewed; outstanding issues on STATUS/backlog; reviewer addresses blocking findings.
+Clear task ID; code and relevant docs changed; tests added/updated; local commands/results recorded; physical tests when required explicitly PASS/FAIL/BLOCKED; screenshot before/after for UI; no secrets; no changes outside scope without approval; perf and API 22 risks reviewed; outstanding issues on STATUS/backlog; reviewer addresses blocking findings.
 
 Release approval record: device / commit / APK hash / scope revision / gate results / exceptions / authorizing user / date.

@@ -7,9 +7,10 @@
 | ADR-003 | 22 Dec 2026 | Keep ROM/launcher work separate, verify hardware before changes | Proposed |
 | ADR-004 | 22 Dec 2026 | Bounded persistence, indexing, eviction & migration for V1.1–V1.3 | Proposed |
 | ADR-005 | 22 Dec 2026 | Central multi-source request budget, scheduler & feature flags | Proposed |
-| ADR-006 | 22 Dec 2026 | Local mission reminders on API 25 without GMS | Proposed |
+| ADR-006 | 22 Dec 2026 | Local mission reminders without GMS (platform amendment in ADR-009) | Proposed |
 | ADR-007 | 22 Dec 2026 | Lightweight Java SGP4 propagation & 2D offline ISS map | Proposed |
 | ADR-008 | 22 Dec 2026 | Downsampled APOD media cache & offline webcast QR generation | Proposed |
+| [ADR-009](adrs/009-stock-fire-api22.md) | 22 Dec 2026 | Stock Fire OS, API 22 and Windows | Selected by Neil. Independent review and device compatibility pending. |
 
 Requirements from user are documented in ASSUMPTIONS; proposals are not user approvals. ADR format: context; decision; alternatives; consequences; validation; status/date/owner. Supersede rather than erase history. Pin actual toolchain, package name and source schema in B02/B03.
 

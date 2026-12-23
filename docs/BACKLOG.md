@@ -6,8 +6,8 @@ All app tickets initially OPEN. Host fixture gate is already available; run befo
 |---|---|---|---|---|
 | B00 | P0 | Inventory + OS decision gate (30–90m, ROM work excluded) | — | sanitized device evidence, explicit OS decision, safe recovery/fallback; no flash by default |
 | B01 | P0 | Design approval (30–60m) | — | dashboard/detail/settings wireframe variants, layout fit to measured dp or marked provisional, user approves direction |
-| B02 | P0 | Native scaffold (1–2h) | B01 | pinned toolchain + wrapper, API25 emulator launch, landscape native screen, tests/lint commands documented; no GMS |
-| B02A | P0 | Early vertical slice (45–90m) | B02, B00 for physical | fixture-fed Java/XML dashboard → detail → back, debug-only label, screenshot and actual API25 install/start on verified device if authorized; emulator/A11 fallback explicitly noted; cache/network later |
+| B02 | P0 | Native scaffold (1–2h) | B01 | pinned toolchain + wrapper, build and launch on API 22 (ford or emulator), landscape native screen, tests/lint commands documented; no GMS |
+| B02A | P0 | Early vertical slice (45–90m, estimate) | B02, B00 preflight | Fixture-fed Java/XML dashboard → detail → back, debug-only label. On authorized ford verify install and launch, landscape, immersive exit, awake and timeout behavior, resume and one validated LL2 HTTPS probe. Return C00 evidence. Full cache/network integration later. |
 | B03 | P0 | Domain + adapter fixtures (1–3h) | B02A | verify LL2 schema/status/precision fields, fake clock, T01–T06 subset passing, verified device TLS probe if available |
 | B04 | P0 | Cache-first repository (1–2h) | B03 | atomic last-good cache, bounded retries, T05–T07/T11 pass in integration; no main-thread network/disk |
 | B05 | P0 | Dashboard slice (2–3h) | B03,B04 | cached/live/empty/stale fixtures render R01/R03–R06, T03/T04/T08 screenshots |
@@ -23,7 +23,7 @@ All app tickets initially OPEN. Host fixture gate is already available; run befo
 | B13C | P1 (V1.1) | Pinned favourite mission (`A10`) | B05,B06,B14A | T21; persists stable ID, pinned label, hold/stale/disappeared-mission honesty |
 | B13D | P1 (V1.1) | Weekly & monthly launch overview (`A08`) | B03,B05 | T22; next 7/30 days distinguished, precision & bounded coverage labeled |
 | B13E | P1 (V1.1) | Advanced launch filters (`B01`) | B03,B05 | T23; provider/rocket/country combine & clear, state retained, zero extra requests |
-| B14A | P1 (V1.1) | Favourites & local reminders (`B03`) | B04,B06,ADR-004,ADR-006 | T24; persisted favourites, API25 local alarms without GMS, reschedule/reboot/tz safe |
+| B14A | P1 (V1.1) | Favourites & local reminders (`B03`) | B04,B06,ADR-004,ADR-006 | T24; persisted favourites, API 22 local alarms without GMS, reschedule/reboot/tz safe |
 | B14B | P1 (V1.1) | Launch postponement history (`B04`) | B04,ADR-004 | T25; bounded source-observed NET/status change log with timestamps, no invented changes |
 | B14C | P1 (V1.1) | Launch window countdown (`B06`) | B03,B06 | T26; window start/end distinct from NET, precise valid window only, missing window honest |
 | B14D | P1 (V1.1) | Official webcast links & QR (`B09`,`B11`) | B06,ADR-005,ADR-008 | T27; verified official HTTPS only, no autoplay/forced browser, QR decode & unavailable state |

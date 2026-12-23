@@ -12,7 +12,7 @@ Documentation checked via public search 22 Dec 2026; this is source verification
 - Exact ford identity and official/community ROM provenance, device-specific recovery and bootloader prerequisites (B00; no generic ROM source endorsed).
 - Current AGP/Gradle/JDK compatibility and Android SDK constraints (B02); official Android developer docs, not guessed version pins.
 - LL2 OpenAPI status/precision, endpoint payload shape, terms, TLS on target (B03).
-- Microsoft WSL/usbipd instructions specific to user's host, ADB and scrcpy version compatibility (B00).
+- Windows platform-tools and USB ADB verified in B00. See [Fire tablet specifications](https://www.developer.amazon.com/docs/device-specs/ft-device-specifications-fire-models?v=fire_2015).
 - License review for any images, fonts, logos and optional APIs. No external media included.
 
 ## v1.1 Android Studio documentation (checked 22 Dec 2026)

@@ -1,6 +1,6 @@
 # Test strategy
 
-Test pyramid: pure deterministic JVM cases for policy and normalization; adapter/cache integration with fake responses; native screenshot/manual instrumentation on API25 emulator; physical ford release build end-to-end. Tests must never call production API by default. Build verification and hardware evidence distinct. Fixture data in test-fixtures is synthetic normalized schema, not recorded LL2 payload. Add verified external-shape fixtures at B03.
+Test pyramid: pure deterministic JVM cases for policy and normalization; adapter/cache integration with fake responses; native screenshot/manual instrumentation on API 22 emulator; physical ford release build end-to-end. Tests must never call production API by default. Build verification and hardware evidence distinct. Fixture data in test-fixtures is synthetic normalized schema, not recorded LL2 payload. Add verified external-shape fixtures at B03.
 
 | Test | Scenario / assertions | Requirements |
 |---|---|---|
@@ -27,7 +27,7 @@ Test pyramid: pure deterministic JVM cases for policy and normalization; adapter
 | T21 | Pinned mission persists by stable ID; shows pinned label; respects hold/stale/clock-bad; disappeared mission retains last-known details without invented outcome | A10 |
 | T22 | Weekly (7d) & monthly (30d) overview counts distinguish exact vs approximate dates and display bounded coverage caveat | A08 |
 | T23 | Provider/rocket/country filters combine, clear, retain state across detail back-nav; zero extra network requests | B01 |
-| T24 | Favourites & local API25 reminders (no GMS): reschedule/hold/cancel suppresses or updates stale alarms; reboot, timezone/DST change, and stale-cache copy verified | B03 |
+| T24 | Favourites & local API 22 reminders (no GMS): reschedule/hold/cancel suppresses or updates stale alarms; reboot, timezone/DST change, and stale-cache copy verified | B03 |
 | T25 | Launch postponement history logs bounded source-observed NET/status diffs with observation timestamps; never fabricates unobserved changes | B04 |
 | T26 | Launch window start/end distinct from NET; countdown only for precise valid ordered window; inverted/missing window handled honestly | B06 |
 | T27 | Official webcast links accept verified official HTTPS only (reject HTTP/untrusted, no autoplay/forced browser); QR encodes exact URL, decodes on camera, handles unavailable state, zero user IDs | B09,B11 |
@@ -49,7 +49,7 @@ Test pyramid: pure deterministic JVM cases for policy and normalization; adapter
 
 ## Execution stages
 - Each ticket: JVM tests + lint/compile when scaffolded; fixture-driven integration; screenshot for UI changes. Use fake clock advancing time, not sleeps in unit tests. Simulate transport 429 and deadlines rather than hitting real server repeatedly.
-- CI proposed: wrapper validate, assembleDebug, testDebugUnitTest, lintDebug (actual tasks verified after scaffold); no signing key or production API in CI. Optional emulator API25 smoke if feasible; don't make desktop-dependent CI mandatory.
+- CI proposed: wrapper validate, assembleDebug, testDebugUnitTest, lintDebug (actual tasks verified after scaffold); no signing key or production API in CI. Optional emulator API 22 smoke if feasible; don't make desktop-dependent CI mandatory.
 - Device smoke: install selected signed artifact, confirm API/density, first launch with Wi-Fi, refresh (respect limit), open detail/back, offline restart, restored Wi-Fi, screen brightness, manual exit, reopen after reboot.
 - Physical release: APK hash, release build variant, test date, sanitized device ID label/SDK, screenshot files, perf and log summary, failures, tester. Real launch data may be stale; verify against source UI and timestamp without claiming certainty.
 
