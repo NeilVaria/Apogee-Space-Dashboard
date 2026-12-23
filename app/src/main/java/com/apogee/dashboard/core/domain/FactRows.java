@@ -42,7 +42,8 @@ public final class FactRows {
 
     public static List<String> leaderboard(Fleet fleet) {
         List<String> rows = new ArrayList<>();
-        rows.add(fleet.scope());
+        rows.add(fleet.scope()+"\nFalcon 9 · documented flight totals only · omitted without counts "
+                +fleet.withoutDocumentedCount);
         int rank = 0, count = 0, last = -1;
         for (Stage s : fleet.directory("",true)) {
             count++;

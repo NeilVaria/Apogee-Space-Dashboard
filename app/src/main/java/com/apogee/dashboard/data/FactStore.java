@@ -174,18 +174,23 @@ public final class FactStore {
 
     public Fleet fleet(long asOf) {
         List<Launch> launches = Collections.emptyList();
+        Long oldest = null;
         List<Stage> boosters = Collections.emptyList();
         if (FeatureFlags.permits(Source.HISTORY)) {
             SQLiteDatabase db = open();
             db.beginTransaction();
             try {
                 launches = history.loadThrough(asOf);
+                try (Cursor c = db.rawQuery("SELECT min(fetched) FROM history WHERE fetched<=?",
+                        new String[]{String.valueOf(asOf)})) {
+                    if (c.moveToFirst()) oldest = number(c,0);
+                }
                 if (FeatureFlags.permits(Source.DETAIL) && FeatureFlags.permits(Source.LAUNCHER))
                     boosters = stages(db,null);
                 db.setTransactionSuccessful();
             } finally { db.endTransaction(); }
         }
-        return new Fleet(launches,boosters,asOf);
+        return new Fleet(launches,boosters,asOf,oldest);
     }
 
     void saveMilestones(List<Event> records,Map<String,String> links,long asOf) {

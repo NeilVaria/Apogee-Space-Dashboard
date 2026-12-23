@@ -12,6 +12,20 @@ public class MissionFactsTest {
                 LaunchPrecision.EXACT,LaunchStatus.SUCCESS,null);
     }
 
+    @Test public void partialCoverageKeepsObservationAndCalculationTimesDistinct() {
+        Launch unknown = new Launch("u","u","SpaceX","Falcon 9",null,null,null,null,null,null,null,null,null,
+                LaunchPrecision.UNKNOWN,LaunchStatus.FAILURE,null);
+        Fleet fleet = new Fleet(Arrays.asList(unknown,flight("a",20),flight("b",10)),
+                Collections.singletonList(new Stage(record("b"),"a",null,null,null)),100,50L);
+        assertEquals(Long.valueOf(50),fleet.oldestCheckUtc);
+        assertEquals(Long.valueOf(10),fleet.firstNetUtc);
+        assertEquals(Long.valueOf(20),fleet.lastNetUtc);
+        assertEquals(1,fleet.withoutExactNet);
+        assertEquals(1,fleet.withoutDocumentedCount);
+        assertEquals(2,fleet.times(1970).size());
+        assertTrue(fleet.directory("",true).isEmpty());
+    }
+
     @Test public void unknownPayloadAndRecoveryStayUnknown() {
         Payload p = new Payload(record("P"),null,null,Double.NaN);
         assertNull(p.kilograms);

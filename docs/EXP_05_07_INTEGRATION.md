@@ -2,7 +2,39 @@
 
 Implementation plan for Neil, Codex and Gemini · prepared from expansion baseline `2db6e59` and offline changes `fb986e0`. Use [BACKLOG](BACKLOG.md), [FEATURE_CONTRACTS](FEATURE_CONTRACTS.md), [SCREENS](SCREENS.md), [ADR-004](adrs/004-expanded-persistence.md) and the [physical matrix](EXPANSION_REVIEW.md). This plan confers no release, network or device authorization.
 
-## Stop and resume points
+## Phase 3 handoff
+
+Neil approved the signed personal fallback at annotated tag v1.0.0 (1305f2a). Peak PSS during navigation and timing provenance remain owner-accepted exceptions. Preserve the artifact and existing soak. The historical MVP review steps below are closed. Do not repeat them unless a material defect appears. The expansion acceptance matrix still requires definitive peak and responsiveness evidence on the integrated release.
+
+Reconciled in D:/Projects/APOGEE-Integration on integration/expansion-v1, starting at 1305f2a. Replayed changes in order, preserving release files and combining the only overlapping file, STATUS. Comparison against feature/expansion must differ only in app/build.gradle, docs/GIT_WORKFLOW.md, docs/STATUS.md and the five release documents. This worktree is for integration checks only. Its unsigned builds retain MVP version metadata. Never install them over the signed fallback or distribute as v1.0.0. Keep the eventual expansion release version and signing process separate.
+
+### Gemini integration points
+
+Run repository calls on the serial IO executor. Return immutable results on main only for the same screen generation and ID. Keep the verified switches off. The API additions preserve original constructors and screen entry points.
+
+| Owner screen | Backend calls and binding |
+|---|---|
+| Mission details | Read app.getFacts().mission(id). Distinguish missing sections from checked empty arrays via sections, keyed by payload, stage and configuration. Each entry carries record, coverage and link. Resolve configurationId through app.getRockets().detail(id). Use app.getDetails().refresh(id,rawSnapshot,screen,Source.DETAIL) only after gates. The same response may update other verified sections. |
+| Updates / webcast | Read app.getUpdates().timeline(id) for immutable comments. For existing Page readers use timelineFetched and webcastFetched separately. Combined fetched is conservative. Only a fresh official URL can reach QR. On refresh pass the explicit section and a visibility predicate that also checks the selected UUID. |
+| Saved missions | app.getArchive().setMission(launch,rawSnapshot,favourite,pinned,alert) takes desired states on IO, persists before cancellation and serializes against alarm delivery. Pass favourite=true for a pin or reminder. Map LIMIT, UNAVAILABLE, STORAGE_ERROR and SCHEDULE_UNAVAILABLE separately. Use one writer. The UI draft cancels before committing removal and can lose the alarm on a failed edit. Keep notification presentation in Gemini's NotificationPresenter. |
+| Launches | app.getHistory().search(query,limit) returns total and immutable rows. nextPage() and fetch(number,screen) are one-based with 11 exhausted. The original fetch(page,rawSnapshot,screen) uses zero-based pages 0–9. Pass unfiltered upcoming data. |
+| SpaceX | Replace empty placeholder lists with app.getFacts().fleet(asOf) and app.getFacts().milestones(asOf) on IO. Use Fleet.directory, flights, FactRows.statistics and leaderboard. Keep coverage, oldest check, unknown counts and scheduled NET qualifications visible. Resolve milestone links by record.id. Use cached history for archived flight selection. |
+| Explore | Use app.getRockets() for search, detail, compare and bounded fetch(page,rawSnapshot,screen) with pages 0–4. The one-argument constructor is cache-only. DiscoveryStore.load(feed) returns a nullable immutable Page, image(url) only reads eligible cached media. Never start discovery requests from the rocket browser. |
+| Track | Use OrbitWorker as agreed below. Preserve observer identity on ticks and discard stale callbacks. |
+
+### Evidence ledger for activation
+
+Gemini's EXPANSION_TLS_AND_SCHEMA_REPORT and six locally retained bodies in the UI worktree were inspected. CheckCapturedResponses is an optional host entry point accepting the tls-probe directory. It does not package or log the captures. A successful replay verifies the supplied samples only. Keep all release switches closed pending per-route terms, reviewed contract, physical verification and owner activation. No observed body establishes a route-wide maximum.
+
+| Scope | Confirmed by offline replay | Remaining evidence |
+|---|---|---|
+| LL2 previous and Starship | Two launches. Program 1 with name SpaceX Starship and matching LL2 launch URL. The launch phase follows reported status. No additional GET. | Non-launch milestones and tests need a verified event route, IDs, precision and phase. Confirm pagination, nullable and error cases. |
+| LL2 detail | Matching UUID, dated updates, official type 1 with exact name, eligible HTTPS URL and detailed Electron configuration. | Empty payloads and launcher_stage establish no child fields. Obtain redacted nonempty linked payloads, units, booster and landing examples including planned, failed, successful and no-attempt cases before implementing positive mappings. Do not infer from spacecraft_stage. |
+| Configurations | Normal list has labels and service state. Detailed nested record has length 18 m and LEO capacity 300 kg. No configuration timestamp inferred from launch time. | Confirm complete-stack height, equivalent orbit/vehicle conditions and a supported detailed catalogue query. Withhold height bars and capacity comparisons until established. |
+| ISS and news | Captured ISS GP JSON and both SNAPI headlines parse offline. Device TLS success reported by Gemini. | Complete route review including representative limits and failures before activation. |
+| NASA | Captured API error body rejected. TLS success alone does not validate metadata or images. | API returned 503. The page HEAD redirected. Require successful metadata and actual eligible image response, usage and redirect review. No redirect following, no automated retry. |
+
+## Original stop and resume points
 
 1. On receipt of Gemini’s focused B08/B09 resolution report, stop expansion at a clean checkpoint. Codex reviews only the changed MVP evidence, affected claims and corrected gift instructions. Preserve the accepted soak and signed APK. Recheck its SHA-256 against `A1D92CC7EA244130E1CD89A08D0B7113D95676177BC6A3EC5150D674357705A4`. Return to Neil for approval.
 2. After B09 approval and a finalized clean source commit, record the approved SHA and tag separately from the APK hash. Compare `git diff --name-status 3ef4115 <approved-sha>` with `git diff --name-status 3ef4115 <expansion-sha>`. Inspect overlaps manually. Create a separate integration worktree at the approved SHA, replay the reviewed expansion commits in dependency order there, and reapply the final MVP build metadata and fixes where needed. Reconcile STATUS by preserving the release evidence and adding a separate expansion handoff. Do not carry release binaries, credentials, local evidence or debug fixtures into production sources. Reproduce the unchanged core gates first. Keep main, the release tag, the archived APK and both source branches intact.
@@ -44,7 +76,7 @@ All Java paths below are relative to `app/src/main/java/com/apogee/dashboard`. N
 
 ## Parallel ownership and merge boundaries
 
-Neil assigned the following split after e702cba. Agree on the pinned backend SHA and interfaces below before concurrent edits. No Gemini acknowledgement recorded yet.
+Neil assigned the following split after e702cba. Agree on the pinned backend SHA and interfaces below before concurrent edits. Gemini acknowledged the initial interface split on feature/expansion-ui at 959e878. The additional methods below are ready for UI binding.
 
 | Scope | Writer and handoff |
 |---|---|
@@ -64,7 +96,7 @@ Neil assigned the following split after e702cba. Agree on the pinned backend SHA
 
 The normalized fixture in `app/src/test/resources/expansion/normalized-facts.json` tests domain behavior only. Keep provider-shaped fixtures separate and trace each to reviewed schema evidence. The approval boundary for live activation is unchanged.
 
-## Backend interface proposal following the independent review
+## Initial backend interfaces following the independent review
 
 - TrackDialog keeps disk reads on IO. Retain one IssOrbit per element set and one Observer per saved site. On main create one OrbitWorker(app.getExecutors()::runOnMain) per session. Submit orbit, site, UTC milliseconds, persisted high-water milliseconds and OrbitWorker.Listener on main after checking the screen generation. Never block IO on a future. Call cancel() on pause and close() on dismissal or destruction. Recreate after close.
 - ready(Frame) provides epoch and fetched times, immutable track (current point first, split using connects), and up to four predictions with pass, riseBearing, setBearing and possibleAtPeak. Keep existing geometric and weather caveats. Clear invalid output on unavailable(). Verify stale clock, rapid edits, pause, concurrent refresh, and tablet position and forecast timings. Until wired, TrackDialog still computes on shared IO.

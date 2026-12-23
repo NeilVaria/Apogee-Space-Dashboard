@@ -17,10 +17,15 @@ public final class UpdateStore {
     public UpdateStore(LaunchDetailStore details) { this.details = details; }
 
     public static final class Page {
-        public final long fetched;
+        public final long fetched,timelineFetched,webcastFetched;
         public final JSONArray rows;
         public final String webcast;
         Page(long fetched,JSONArray rows,String webcast) {
+            this(fetched,rows,webcast,fetched,0);
+        }
+        Page(long fetched,JSONArray rows,String webcast,long timelineFetched,long webcastFetched) {
+            this.timelineFetched = timelineFetched;
+            this.webcastFetched = webcastFetched;
             this.fetched = fetched;
             this.rows = rows;
             this.webcast = webcast;
@@ -42,7 +47,7 @@ public final class UpdateStore {
         public final long fetched;
         public final java.util.List<Comment> rows;
         Timeline(Page page) throws JSONException {
-            fetched = page.fetched;
+            fetched = page.timelineFetched;
             java.util.List<Comment> result = new java.util.ArrayList<>();
             if (page.rows.length()>50) throw new JSONException("Unbounded timeline");
             for (int i=0;i<page.rows.length();i++) result.add(new Comment(page.rows.getJSONArray(i)));

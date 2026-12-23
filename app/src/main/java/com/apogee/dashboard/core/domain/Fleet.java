@@ -9,9 +9,16 @@ public final class Fleet {
     private final Map<String,Stage> latest = new HashMap<>();
     private final Map<String,Set<String>> links = new HashMap<>();
     public final long asOfUtc;
+    public final Long oldestCheckUtc, firstNetUtc, lastNetUtc;
+    public final int withoutExactNet, withoutDocumentedCount;
 
     public Fleet(List<Launch> history, List<Stage> falconStages, long asOf) {
+        this(history,falconStages,asOf,null);
+    }
+
+    public Fleet(List<Launch> history,List<Stage> falconStages,long asOf,Long oldestCheck) {
         asOfUtc = asOf;
+        oldestCheckUtc = oldestCheck;
         for (Launch l : history) {
             if (l.getSourceUpdatedUtc()!=null && l.getSourceUpdatedUtc()>asOf) continue;
             if (l.getNetUtc()!=null && l.getNetUtc()>asOf && l.getPrecision()==LaunchPrecision.EXACT) continue;
@@ -23,6 +30,20 @@ public final class Fleet {
                 default: break;
             }
         }
+        Long first = null, last = null;
+        int missing = 0;
+        for (Launch l : flown.values()) {
+            Long net = l.getNetUtc();
+            if (net==null || l.getPrecision()!=LaunchPrecision.EXACT) {
+                missing++;
+                continue;
+            }
+            if (first==null || net<first) first = net;
+            if (last==null || net>last) last = net;
+        }
+        firstNetUtc = first;
+        lastNetUtc = last;
+        withoutExactNet = missing;
         List<Stage> recent = new ArrayList<>(falconStages);
         Collections.sort(recent,(a,b) -> {
             int order = Long.compare(b.booster.fetched,a.booster.fetched);
@@ -44,6 +65,9 @@ public final class Fleet {
             Stage old = latest.get(id);
             if (old == null || old.booster.fetched < s.booster.fetched) latest.put(id,s);
         }
+        int unranked = 0;
+        for (Stage s : latest.values()) if (s.documentedFlights==null) unranked++;
+        withoutDocumentedCount = unranked;
     }
 
     public List<Launch> flights(String id) {
@@ -69,8 +93,12 @@ public final class Fleet {
 
     public String scope() {
         return "Partial cache · " + flown.size() + " unique SpaceX missions with reported success, failure"
-                + " or partial failure · exact NET in UTC for yearly counts and mean interval · checked "
-                + TimeFormatter.formatUtcDateTime(asOfUtc);
+                + " or partial failure · as of "+TimeFormatter.formatUtcDateTime(asOfUtc)
+                + "\nOldest history check "+(oldestCheckUtc==null ? "unknown" : TimeFormatter.formatUtcDateTime(oldestCheckUtc))
+                + "\nExact scheduled NET in UTC for yearly counts and mean interval · "
+                + (firstNetUtc==null ? "no exact dates" : TimeFormatter.formatUtcDateTime(firstNetUtc)
+                +" to "+TimeFormatter.formatUtcDateTime(lastNetUtc))
+                + " · omitted without exact NET "+withoutExactNet;
     }
 
     public List<Long> times(int year) {

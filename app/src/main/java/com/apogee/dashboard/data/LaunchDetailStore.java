@@ -59,7 +59,7 @@ public final class LaunchDetailStore {
         String link = page.optString("official","");
         return new UpdateStore.Page(a>0 && b>0 ? Math.min(a,b) : Math.max(a,b),
                 a>0 ? page.getJSONArray("updates") : new JSONArray(),
-                officialAt(link,b,System.currentTimeMillis()));
+                officialAt(link,b,System.currentTimeMillis()),a,b);
     }
 
     static JSONObject project(String id,JSONObject detail,long done,boolean timeline,boolean webcast)
