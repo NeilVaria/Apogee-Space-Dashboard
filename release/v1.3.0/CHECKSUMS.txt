@@ -1,0 +1,37 @@
+APOGEE v1.3.0 — Release Artifact Identity & Checksums
+=====================================================
+
+Artifact file:      apogee-v1.3.0-signed.apk (stored locally alongside this folder; gitignored)
+Package ID:         com.apogee.dashboard
+Version:            1.3.0 (versionCode 2)
+Min / Target SDK:   minSdk 22 (Android 5.1.1 / Fire OS 5.3.6.4) / targetSdk 37
+File size:          268,833 bytes (262.5 KiB)
+SHA-256 (APK):      1B655ABD040EA94CE4D79485607D77F72599D3613146E90DD34935973C4E3F50
+
+Signing verification (apksigner verify --verbose --print-certs):
+  v1 (JAR signing — required for API 22): true
+  v2 (APK Signature Scheme v2):           true
+  v3 (APK Signature Scheme v3):           true
+  Key algorithm / size:                   RSA 2048-bit (same release key as v1.0.0)
+  Certificate SHA-256 (public):           9c59d31c514003d3da533d69f8e8b46c16c54f40ffcc6e10ed2f45adb3dc31a1
+  Public key SHA-256:                     6fea5f5e9da91a2f09553a675ecd5a59f4b21cbe8cdfc3d88bf664a3dfba8f74
+  Debuggable flag:                        false (non-debuggable release build)
+  Release DEX classes / isolation hits:   350 classes / 0 Debug, Fixture, Probe, GMS, or legacy-dialog hits
+  Runtime dependencies:                   None (zero Google Play Services, zero third-party runtime JARs)
+
+Source baseline:    integration/expansion-v1 @ 531a442 (reconciled over annotated tag v1.0.0 @ 1305f2a)
+Unsigned input:     app/build/outputs/apk/release/app-release-unsigned.apk
+  Unsigned size:    258,690 bytes
+  Unsigned SHA-256: FC351B56EE618D2936A3B5519FDEF44D29831AA7021AB93FA7A19932EDD986E1
+
+Fallback release preserved offline (unmodified):
+  Artifact:         release/v1.0.0/apogee-v1.0.0-signed.apk (104,169 bytes)
+  SHA-256:          A1D92CC7EA244130E1CD89A08D0B7113D95676177BC6A3EC5150D674357705A4
+
+Offline backup requirement (owner-managed, outside Git & AI context):
+  Archive `apogee-v1.3.0-signed.apk`, `apogee-v1.0.0-signed.apk`, their `CHECKSUMS.txt` files,
+  the private release keystore (`apogee-release.jks`), and separate offline records of alias and passphrases.
+
+Verification commands (Windows PowerShell):
+  Get-FileHash release\v1.3.0\apogee-v1.3.0-signed.apk -Algorithm SHA256
+  & "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --verbose --print-certs release\v1.3.0\apogee-v1.3.0-signed.apk
