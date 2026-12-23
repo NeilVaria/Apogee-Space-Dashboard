@@ -11,7 +11,7 @@ import org.json.JSONException;
 import java.io.IOException;
 
 public final class OrbitStore {
-    private static final String URL = "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=json";
+    private static final String URL = "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON";
     private final SharedPreferences prefs;
     private final HostBudget budget;
 
@@ -48,6 +48,7 @@ public final class OrbitStore {
     }
 
     public IssOrbit load() {
+        if (!FeatureFlags.permits(Source.CELESTRAK)) return null;
         try {
             return IssOrbit.fromJson(prefs.getString("elements","[]"),prefs.getLong("fetch",0));
         } catch (JSONException | RuntimeException failure) {

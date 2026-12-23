@@ -6,7 +6,7 @@ import java.util.*;
 public final class MissionFacts {
     private MissionFacts() {}
 
-    public static class Evidence {
+    public static final class Evidence {
         public final String id, source;
         public final long fetched;
         public final Long updated;

@@ -24,6 +24,14 @@ public class LaunchDetailStoreTest {
         assertEquals(0,page.getJSONArray("updates").length());
     }
 
+    @Test public void staleOrFutureWebcastIsNeverPublishedToAnyScreen() {
+        String link = "https://example.org/watch";
+        assertEquals(link,LaunchDetailStore.officialAt(link,100,101));
+        assertEquals("",LaunchDetailStore.officialAt(link,100,99));
+        assertEquals("",LaunchDetailStore.officialAt(link,100,86400100));
+        assertEquals("",LaunchDetailStore.officialAt("http://example.org/watch",100,101));
+    }
+
     @Test public void closedSourcesNeverTouchStorageOrTransport() throws Exception {
         LaunchDetailStore store = new LaunchDetailStore(null,null,null);
         for (Source section : Source.values())

@@ -37,6 +37,10 @@ public final class Ll2Adapter {
             throw new Ll2SchemaException("Malformed LL2 JSON payload", ex);
         }
 
+        return parsePage(root,fetchedAtUtc);
+    }
+
+    public LaunchSnapshot parsePage(JSONObject root,long fetchedAtUtc) throws Ll2SchemaException {
         if (!root.has("results") || root.isNull("results")) {
             throw new Ll2SchemaException("Missing required 'results' array in LL2 payload");
         }

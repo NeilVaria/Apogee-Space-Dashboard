@@ -44,17 +44,22 @@ public final class LaunchDetailStore {
         }
     }
 
+    static String officialAt(String link,long checked,long now) {
+        return checked>0 && now>=checked && now-checked<86400000L && Webcast.eligible(true,link)
+                ? link : "";
+    }
+
     public UpdateStore.Page read(String id,Source section) throws JSONException {
-        Updates.endpoint(id);
         boolean timeline = (section==null || section==Source.TIMELINE) && FeatureFlags.permits(Source.TIMELINE);
         boolean webcast = (section==null || section==Source.WEBCAST) && FeatureFlags.permits(Source.WEBCAST);
+        if (timeline || webcast) Updates.endpoint(id);
         JSONObject page = timeline || webcast ? cached(open(),id) : new JSONObject();
         long a = timeline ? page.optLong("timelineAt",0) : 0;
         long b = webcast ? page.optLong("webcastAt",0) : 0;
         String link = page.optString("official","");
         return new UpdateStore.Page(a>0 && b>0 ? Math.min(a,b) : Math.max(a,b),
                 a>0 ? page.getJSONArray("updates") : new JSONArray(),
-                b>0 && Webcast.eligible(true,link) ? link : "");
+                officialAt(link,b,System.currentTimeMillis()));
     }
 
     static JSONObject project(String id,JSONObject detail,long done,boolean timeline,boolean webcast)
@@ -90,13 +95,15 @@ public final class LaunchDetailStore {
     }
 
     public String refresh(String id,LaunchSnapshot upcoming,HistoryStore.Screen screen,Source section) {
-        if ((section!=Source.TIMELINE && section!=Source.WEBCAST) || !FeatureFlags.permits(section))
+        if ((section!=Source.TIMELINE && section!=Source.WEBCAST && section!=Source.DETAIL) || !FeatureFlags.permits(section))
             return "Detail refresh disabled";
         if (!pending.add(id)) return "Already checking";
         try {
             String url = Updates.endpoint(id);
             long now = System.currentTimeMillis();
-            if (now-read(id,section).fetched<3600000L) return "Already checked within one hour";
+            long checked = section==Source.DETAIL ? cached(open(),id).optLong("detailAt",0)
+                    : read(id,section).fetched;
+            if (now-checked<3600000L) return "Already checked within one hour";
             if (upcoming==null || upcoming.isPartial() || upcoming.getLaunches().isEmpty()
                     || !screen.visible() || !budget.reserveSecondary(now,upcoming) || !screen.visible())
                 return "Upcoming schedule has priority";
@@ -111,15 +118,36 @@ public final class LaunchDetailStore {
                 else budget.recordHardFailure(done);
                 return "LL2 unavailable";
             }
-            JSONObject patch = project(id,new JSONObject(result.body),done,
+            JSONObject detail = new JSONObject(result.body);
+            Long revision = com.apogee.dashboard.core.domain.Iso8601Parser.parseUtcMillis(
+                    detail.optString("last_updated",""));
+            if ((!detail.isNull("last_updated") && revision==null) || (revision!=null && revision>done))
+                return "Unexpected revision · retained cache";
+            LaunchDetailAdapter adapter = FeatureFlags.permits(Source.DETAIL) && !detail.isNull("rocket")
+                    ? new LaunchDetailAdapter(id,detail,done,FeatureFlags.permits(Source.CONFIGURATION),
+                    FeatureFlags.permits(Source.LAUNCHER)) : null;
+            JSONObject patch = project(id,detail,done,
                     FeatureFlags.permits(Source.TIMELINE),FeatureFlags.permits(Source.WEBCAST));
+            if (adapter!=null && (adapter.configuration!=null || adapter.facts.payloads!=null
+                    || adapter.facts.stages!=null)) patch.put("detailAt",done);
             if (patch.length()==0) return "Section unavailable";
             SQLiteDatabase db = open();
             db.beginTransaction();
             try {
                 JSONObject page = cached(db,id);
+                if (!page.isNull("revision") && (revision==null || revision<page.getLong("revision")))
+                    return "Earlier revision · retained cache";
+                if (revision!=null) page.put("revision",revision);
                 merge(page,patch);
-                long latest = Math.max(page.optLong("timelineAt",0),page.optLong("webcastAt",0));
+                if (patch.has("detailAt") && done>page.optLong("detailAt",0)
+                        && (page.isNull("detailUpdated") || (adapter.facts.launch.updated!=null
+                        && adapter.facts.launch.updated>=page.getLong("detailUpdated")))) {
+                    new FactStore(archive,new HistoryStore(archive,budget,http)).save(adapter.facts);
+                    if (adapter.configuration!=null) new RocketCatalogue(archive).save(adapter.configuration);
+                    page.put("detailAt",done).put("detailUpdated",adapter.facts.launch.updated);
+                } else patch.remove("detailAt");
+                long latest = Math.max(page.optLong("detailAt",0),
+                        Math.max(page.optLong("timelineAt",0),page.optLong("webcastAt",0)));
                 db.execSQL("INSERT OR REPLACE INTO updates_cache VALUES(?,?,?)",new Object[]{id,latest,page.toString()});
                 db.execSQL("DELETE FROM updates_cache WHERE id NOT IN "
                         +"(SELECT id FROM updates_cache ORDER BY fetched DESC,id LIMIT 20)");
@@ -127,6 +155,7 @@ public final class LaunchDetailStore {
             } finally {
                 db.endTransaction();
             }
+            if (section==Source.DETAIL) return patch.has("detailAt") ? "Checked · partial coverage" : "Section unavailable";
             return patch.has(section==Source.TIMELINE ? "timelineAt" : "webcastAt")
                     ? "Updated" : "Section unavailable";
         } catch (HttpTransport.TransportException failure) {

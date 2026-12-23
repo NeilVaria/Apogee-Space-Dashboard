@@ -27,6 +27,33 @@ public final class UpdateStore {
         }
     }
 
+    public static final class Comment {
+        public final long created;
+        public final String text,url;
+        Comment(JSONArray row) throws JSONException {
+            created = row.getLong(0);
+            text = row.getString(1);
+            String link = row.optString(2,"");
+            url = com.apogee.dashboard.core.domain.Webcast.allowed(true,link) ? link : "";
+        }
+    }
+
+    public static final class Timeline {
+        public final long fetched;
+        public final java.util.List<Comment> rows;
+        Timeline(Page page) throws JSONException {
+            fetched = page.fetched;
+            java.util.List<Comment> result = new java.util.ArrayList<>();
+            if (page.rows.length()>50) throw new JSONException("Unbounded timeline");
+            for (int i=0;i<page.rows.length();i++) result.add(new Comment(page.rows.getJSONArray(i)));
+            rows = java.util.Collections.unmodifiableList(result);
+        }
+    }
+
+    public Timeline timeline(String id) throws JSONException {
+        return new Timeline(read(id,Source.TIMELINE));
+    }
+
     public Page read(String id) throws JSONException {
         return details.read(id,null);
     }

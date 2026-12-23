@@ -25,6 +25,33 @@ public final class DiscoveryStore {
         budget = new HostBudget(prefs);
     }
 
+    public static final class Page {
+        public final long fetched;
+        public final List<Item> rows;
+        private Page(long fetched,List<Item> rows) {
+            this.fetched = fetched;
+            this.rows = rows;
+        }
+    }
+
+    public Page load(Feed feed) {
+        try {
+            long checked = fetched(feed);
+            if (checked<=0) return null;
+            return new Page(checked,Discovery.fromCache(feed,read(feed),FeatureFlags.permits(Source.APOD_IMAGE)));
+        } catch (JSONException | RuntimeException invalid) {
+            return null;
+        }
+    }
+
+    public Bitmap image(String url) { return picture(url); }
+
+    public String refresh(Feed feed,long requestedAt) {
+        // Use the dispatch clock for budget accounting. Never trust a queued UI timestamp.
+        if (requestedAt<=0 || requestedAt>System.currentTimeMillis()+60000L) return "Check device clock";
+        return refresh(feed);
+    }
+
     public String refresh(Feed feed) {
         if (!FeatureFlags.permits(feed==Feed.APOD ? Source.APOD : Source.NEWS)) return "Refresh disabled";
         String key = feed.name();
@@ -54,10 +81,14 @@ public final class DiscoveryStore {
         }
     }
 
-    public long fetched(Feed feed) { return prefs.getLong(feed.name()+"Time",0); }
+    private static boolean allowed(Feed feed) {
+        return FeatureFlags.permits(feed==Feed.APOD ? Source.APOD : Source.NEWS);
+    }
+
+    public long fetched(Feed feed) { return allowed(feed) ? prefs.getLong(feed.name()+"Time",0) : 0; }
 
     public JSONArray read(Feed feed) throws JSONException {
-        return new JSONArray(prefs.getString(feed.name(),"[]"));
+        return allowed(feed) ? new JSONArray(prefs.getString(feed.name(),"[]")) : new JSONArray();
     }
 
     private boolean download(String url) {
@@ -96,7 +127,7 @@ public final class DiscoveryStore {
     }
 
     public Bitmap picture(String url) {
-        if (folder==null || url.isEmpty() || !url.equals(prefs.getString("image",null))) return null;
+        if (!FeatureFlags.permits(Source.APOD_IMAGE) || folder==null || url==null || url.isEmpty() || !url.equals(prefs.getString("image",null))) return null;
         return decode(new File(folder,"apod.jpg"));
     }
 

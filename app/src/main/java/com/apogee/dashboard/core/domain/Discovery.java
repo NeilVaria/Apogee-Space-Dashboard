@@ -30,6 +30,29 @@ public final class Discovery {
         }
     }
 
+    public static List<Item> fromCache(Feed feed,JSONArray rows,boolean images) throws JSONException {
+        if (rows.length()>(feed==Feed.APOD ? 1 : 20)) throw new JSONException("Unbounded cache");
+        List<Item> result = new ArrayList<>();
+        for (int i=0;i<rows.length();i++) {
+            JSONArray row = rows.getJSONArray(i);
+            if (row.length()!=4 || !(row.opt(0) instanceof String) || !(row.opt(1) instanceof String)
+                    || !(row.opt(2) instanceof String) || !Webcast.allowed(true,row.getString(2)))
+                throw new JSONException("Malformed cached item");
+            String url = row.optString(3,"");
+            result.add(new Item(row.getString(0),row.getString(1),row.getString(2),
+                    feed==Feed.APOD && images && nasaImage(url) ? url : null));
+        }
+        return Collections.unmodifiableList(result);
+    }
+
+    private static boolean nasaImage(String url) {
+        if (!Webcast.allowed(true,url)) return false;
+        URI uri = URI.create(url);
+        return "apod.nasa.gov".equalsIgnoreCase(uri.getHost()) && uri.getPort()==-1
+                && uri.getRawQuery()==null && uri.getRawFragment()==null
+                && uri.getRawPath().matches("/apod/image/[0-9]{4}/[A-Za-z0-9_.-]+[.](?i:jpg|jpeg|png)");
+    }
+
     public static Item today(long utc) {
         return events(utc).get(0);
     }
@@ -94,11 +117,7 @@ public final class Discovery {
             String url = root.optString("url","");
             String image = null;
             boolean restricted = root.has("copyright");
-            if ("image".equals(type) && !restricted && Webcast.allowed(true,url)) {
-                URI uri = URI.create(url);
-                if ("apod.nasa.gov".equalsIgnoreCase(uri.getHost()) && uri.getPort()==-1
-                        && uri.getRawPath().startsWith("/apod/image/")) image = url;
-            }
+            if ("image".equals(type) && !restricted && nasaImage(url)) image = url;
             String mode = "video".equals(type) ? "Video" : "image".equals(type) ? "Image" : "Other media";
             String credit = "NASA APOD · "+date+" · "+mode;
             if (restricted) credit += " · Copyright "+field(root,"copyright",180);

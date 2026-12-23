@@ -42,7 +42,13 @@ public final class ApogeeApplication extends Application {
         return details;
     }
     public com.apogee.dashboard.data.HistoryStore getHistory() {
-        return new com.apogee.dashboard.data.HistoryStore(archive,budget,transport);
+        return new com.apogee.dashboard.data.HistoryStore(archive,budget,transport,launchDataSource);
+    }
+    public com.apogee.dashboard.data.FactStore getFacts() {
+        return new com.apogee.dashboard.data.FactStore(archive,getHistory());
+    }
+    public com.apogee.dashboard.data.RocketCatalogue getRockets() {
+        return new com.apogee.dashboard.data.RocketCatalogue(archive,budget,transport);
     }
     public MissionArchive getArchive() { return archive; }
     private Clock clock;

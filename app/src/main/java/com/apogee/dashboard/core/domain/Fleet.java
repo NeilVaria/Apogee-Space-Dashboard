@@ -13,6 +13,7 @@ public final class Fleet {
     public Fleet(List<Launch> history, List<Stage> falconStages, long asOf) {
         asOfUtc = asOf;
         for (Launch l : history) {
+            if (l.getSourceUpdatedUtc()!=null && l.getSourceUpdatedUtc()>asOf) continue;
             if (l.getNetUtc()!=null && l.getNetUtc()>asOf && l.getPrecision()==LaunchPrecision.EXACT) continue;
             if (!"SpaceX".equalsIgnoreCase(l.getProvider())) continue;
             switch (l.getStatus()) {
@@ -31,7 +32,8 @@ public final class Fleet {
         });
         for (Stage s : recent) {
             Launch launch = flown.get(s.launchId);
-            if (launch==null || s.booster.fetched>asOf || launch.getRocket()==null
+            if (launch==null || s.booster.fetched>asOf
+                    || (s.booster.updated!=null && s.booster.updated>asOf) || launch.getRocket()==null
                     || !launch.getRocket().matches("(?i)Falcon 9(?: .+)?")) continue;
             String id = s.booster.id;
             if (!links.containsKey(id)) {
@@ -47,7 +49,7 @@ public final class Fleet {
     public List<Launch> flights(String id) {
         List<Launch> result = new ArrayList<>();
         if (links.containsKey(id)) for (String link : links.get(id)) result.add(flown.get(link));
-        return result;
+        return Collections.unmodifiableList(result);
     }
 
     public List<Stage> directory(String term, boolean rankedOnly) {
@@ -62,7 +64,7 @@ public final class Fleet {
             int rank = rankedOnly ? b.documentedFlights.compareTo(a.documentedFlights) : 0;
             return rank == 0 ? a.booster.id.compareTo(b.booster.id) : rank;
         });
-        return result;
+        return Collections.unmodifiableList(result);
     }
 
     public String scope() {
@@ -80,7 +82,7 @@ public final class Fleet {
             if (c.get(Calendar.YEAR) == year) result.add(l.getNetUtc());
         }
         Collections.sort(result);
-        return result;
+        return Collections.unmodifiableList(result);
     }
 
     public Double meanIntervalDays(int year) {

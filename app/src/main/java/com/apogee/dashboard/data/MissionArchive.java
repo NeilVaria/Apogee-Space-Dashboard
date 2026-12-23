@@ -41,6 +41,42 @@ public final class MissionArchive extends SQLiteOpenHelper implements SnapshotSt
         MissionAlerts.reconcile(context, live.readLastGood(), fired);
     }
 
+    public enum PreferenceResult { SAVED, LIMIT, UNAVAILABLE, STORAGE_ERROR, SCHEDULE_UNAVAILABLE }
+
+    /** Serial IO only. Pass desired states so queued duplicate taps are idempotent. */
+    public synchronized PreferenceResult setMission(Launch launch,LaunchSnapshot snapshot,boolean favourite,
+                                                     boolean pinned,boolean alert) {
+        if (snapshot==null || snapshot.isLoading() || snapshot.isSynthetic() || launch==null)
+            return PreferenceResult.UNAVAILABLE;
+        String id = launch.getId();
+        android.content.SharedPreferences prefs = MissionAlerts.prefs(context);
+        java.util.Set<String> ids = new java.util.HashSet<>(
+                prefs.getStringSet("ids",java.util.Collections.emptySet()));
+        android.content.SharedPreferences.Editor edit = prefs.edit();
+        if (favourite) {
+            if (!ids.contains(id) && ids.size()>=20) return PreferenceResult.LIMIT;
+            String encoded = MissionAlerts.save(launch,snapshot);
+            if (encoded==null) return PreferenceResult.STORAGE_ERROR;
+            edit.putString("saved."+id,encoded);
+            ids.add(id);
+            edit.putString("label."+id,launch.getName()).putBoolean("alert."+id,alert);
+            if (pinned) edit.putString("pin",id);
+        } else {
+            ids.remove(id);
+            edit.remove("label."+id).remove("saved."+id).remove("alert."+id).remove("armed."+id)
+                    .remove("sent."+id);
+        }
+        if ((!favourite || !pinned) && id.equals(prefs.getString("pin",null))) edit.remove("pin");
+        if (!edit.putStringSet("ids",ids).commit()) return PreferenceResult.STORAGE_ERROR;
+        try {
+            if (!favourite) MissionAlerts.cancel(context,id);
+            reconcileLatest(null);
+            return PreferenceResult.SAVED;
+        } catch (RuntimeException unavailable) {
+            return PreferenceResult.SCHEDULE_UNAVAILABLE;
+        }
+    }
+
     @Override public void writeAtomic(LaunchSnapshot snapshot) throws IOException {
         LaunchSnapshot before;
         synchronized (this) {
