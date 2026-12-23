@@ -139,7 +139,7 @@ public final class SpaceXController implements ScreenController {
 
     private void loadSpaceXFactsAsync() {
         final int token = ++generation;
-        final long asOf = latestNowUtc > 0 ? latestNowUtc : app.getClock().nowUtcMillis();
+        final long asOf = app.getClock().nowUtcMillis();
         app.getExecutors().runOnIo(() -> {
             com.apogee.dashboard.data.FactStore facts = app.getFacts();
             Fleet loadedFleet = facts.fleet(asOf);
@@ -166,7 +166,7 @@ public final class SpaceXController implements ScreenController {
         styleSubTab(ctx, tabStarship, activeTab == SubTab.STARSHIP);
         boosterSearchRow.setVisibility(activeTab == SubTab.BOOSTERS ? View.VISIBLE : View.GONE);
 
-        long now = latestNowUtc > 0 ? latestNowUtc : app.getClock().nowUtcMillis();
+        long now = app.getClock().nowUtcMillis();
         Fleet fleet = cachedFleet != null
                 ? cachedFleet
                 : new Fleet(Collections.emptyList(), Collections.emptyList(), now);
