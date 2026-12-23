@@ -13,7 +13,8 @@ import com.apogee.dashboard.core.platform.DisplayPreferences;
 import com.apogee.dashboard.core.platform.NetworkAdvisory;
 import com.apogee.dashboard.core.platform.SystemClock;
 import com.apogee.dashboard.data.LaunchRepository;
-import com.apogee.dashboard.data.cache.AtomicSnapshotStore;
+import com.apogee.dashboard.data.MissionArchive;
+import com.apogee.dashboard.data.MissionAlerts;
 import com.apogee.dashboard.data.ll2.Ll2Adapter;
 import com.apogee.dashboard.data.network.Ll2HttpTransport;
 import com.apogee.dashboard.data.network.RefreshBudgetStore;
@@ -28,6 +29,22 @@ import java.util.concurrent.Executor;
 public final class ApogeeApplication extends Application {
     private static final String REPO_TAG = "ApogeeRepo";
 
+    private MissionArchive archive;
+    private RefreshPolicy budget;
+    private Ll2HttpTransport transport;
+    public com.apogee.dashboard.data.UpdateStore getUpdates() {
+        return new com.apogee.dashboard.data.UpdateStore(getDetails());
+    }
+
+    private com.apogee.dashboard.data.LaunchDetailStore details;
+    public synchronized com.apogee.dashboard.data.LaunchDetailStore getDetails() {
+        if (details==null) details = new com.apogee.dashboard.data.LaunchDetailStore(archive,budget,transport);
+        return details;
+    }
+    public com.apogee.dashboard.data.HistoryStore getHistory() {
+        return new com.apogee.dashboard.data.HistoryStore(archive,budget,transport);
+    }
+    public MissionArchive getArchive() { return archive; }
     private Clock clock;
     private FeatureFlags featureFlags;
     private AppExecutors executors;
@@ -45,6 +62,10 @@ public final class ApogeeApplication extends Application {
         displayPreferences = new DisplayPreferences(this);
         diagnosticsBridge = DiagnosticsLoader.load();
 
+        archive = new MissionArchive(this);
+        MissionAlerts.restore(this);
+        budget = new RefreshPolicy(new RefreshBudgetStore.SharedPrefs(this));
+        transport = new Ll2HttpTransport();
         LaunchRepository liveRepository = new LaunchRepository(
                 clock,
                 new Executor() {
@@ -53,10 +74,10 @@ public final class ApogeeApplication extends Application {
                         executors.runOnIo(command);
                     }
                 },
-                new AtomicSnapshotStore(getFilesDir()),
-                new Ll2HttpTransport(),
+                archive,
+                transport,
                 new Ll2Adapter(),
-                new RefreshPolicy(new RefreshBudgetStore.SharedPrefs(this)),
+                budget,
                 new NetworkAdvisory.Android(this),
                 new LaunchRepository.ForegroundScheduler() {
                     @Override

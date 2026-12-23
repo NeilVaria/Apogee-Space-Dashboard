@@ -15,7 +15,7 @@
     <string name="row_subtitle_format">%1$s · %2$s</string>
 
     <string name="dashboard_title">Launch dashboard</string>
-    <string name="dashboard_coverage_cap">Next %1$d returned launches · UK time</string>
+    <string name="dashboard_coverage_cap">Returned launches · %1$d · UK time</string>
     <string name="next_launch_eyebrow">NEXT LAUNCH</string>
     <string name="following_launches_title">Following launches</string>
     <string name="timer_label_countdown">T− SCHEDULED COUNTDOWN</string>
@@ -125,4 +125,24 @@
     <string name="unit_hrs">HRS</string>
     <string name="unit_min">MIN</string>
     <string name="unit_sec">SEC</string>
+    <string name="option_pair">%1$s · %2$s</string>
+    <string name="no_matches">No matching launches</string>
+    <string name="no_matches_body">Clear filters in Settings to see all cached missions.</string>
+    <string name="reset_filters">Clear all filters</string>
+    <string name="mission_actions">Favourite · Pin · Alerts · Changes</string>
+    <string name="saved_missions">Favourite missions</string>
+    <string name="history">Launch history · LL2</string>
+    <string name="explore">Explore · Space discovery</string>
+    <string name="track">Track · ISS and flyovers</string>
+    <string name="browser_missing">Browser unavailable</string>
+    <string name="search_history">Search</string>
+    <string name="load_history">Load page %1$d</string>
+    <string name="history_read">Reading local history…</string>
+    <string name="save_site">Save site</string>
+    <string name="refresh_orbit">Refresh ISS elements</string>
+    <string name="map_source">CelesTrak · Dr T.S. Kelso / 18 SDS · Natural Earth · Wickford default 51.61, 0.52</string>
+    <string name="open_site">Open %1$s ↗</string>
+    <string name="offline_only">Offline only · refresh disabled</string>
+    <string name="news_offline">News · offline only</string>
+    <string name="apod_offline">APOD · offline only</string>
 </resources>

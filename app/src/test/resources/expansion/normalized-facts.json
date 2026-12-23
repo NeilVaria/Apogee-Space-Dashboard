@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "format": "normalized-test-input-v1",
+  "launchId": "synthetic:launch:one",
+  "asOf": 1704067200000,
+  "payloads": [
+    ["synthetic:payload:A", "synthetic:launch:one", "Orbiter", 1.25, "t"],
+    ["synthetic:payload:B", "synthetic:launch:two", "Unrelated", 10, "kg"],
+    ["synthetic:payload:C", null, "Unlinked", 2, "kg"],
+    ["synthetic:payload:D", "synthetic:launch:one", "Unknown mass", 20, "unverified"]
+  ],
+  "recoveryCases": [
+    [true, true, "SUCCESS"],
+    [true, false, "FAILURE"],
+    [true, null, "UNKNOWN"],
+    [false, null, "NO_ATTEMPT"],
+    [false, false, "NO_ATTEMPT"],
+    [false, true, "UNKNOWN"],
+    [null, false, "UNKNOWN"],
+    [null, true, "UNKNOWN"],
+    [null, null, "UNKNOWN"]
+  ]
+}

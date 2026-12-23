@@ -23,6 +23,26 @@ import org.junit.Test;
  * status + Retry-After independently of error-body read failures (P1-04).
  */
 public final class Ll2HttpTransportTest {
+    @Test public void binaryDownloadStopsAtFourMiB() throws Exception {
+        Ll2HttpTransport transport = new Ll2HttpTransport(1000,1000,3000,url -> new HttpURLConnection(url) {
+            @Override public void connect() {}
+            @Override public void disconnect() {}
+            @Override public boolean usingProxy() { return false; }
+            @Override public int getResponseCode() { return 200; }
+            @Override public InputStream getInputStream() {
+                return new java.io.ByteArrayInputStream(new byte[4194305]);
+            }
+        });
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try {
+            transport.request("https://example.org/image",bytes);
+            fail("Expected oversized image rejection");
+        } catch (HttpTransport.TransportException expected) {
+            assertEquals(HttpTransport.TransportException.Kind.OVERSIZED_BODY,expected.kind);
+            assertEquals(4194304,bytes.size());
+        }
+    }
+
 
     @Test
     public void rejectsNonHttpsUrlBeforeOpeningConnection() {

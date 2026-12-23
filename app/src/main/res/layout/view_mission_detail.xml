@@ -198,6 +198,19 @@
                     android:layout_marginTop="2dp"
                     android:textColor="@color/apogee_text_primary"
                     android:textSize="@dimen/text_body" />
+                <TextView
+                    android:id="@+id/window_countdown"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/apogee_accent"
+                    android:textSize="@dimen/text_body" />
+                <Button
+                    android:id="@+id/mission_actions"
+                    style="@style/ApogeeButtonOutline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mission_actions" />
+
 
                 <TextView
                     android:layout_width="wrap_content"

@@ -142,6 +142,19 @@ public final class RefreshPolicy {
         return saved;
     }
 
+    /** Secondary data must leave four slots and never displace an upcoming check. */
+    public synchronized boolean reserveSecondary(long now, LaunchSnapshot upcoming) {
+        if (upcoming == null || upcoming.isLoading() || upcoming.isSynthetic()
+                || now < upcoming.getFetchedAtUtc()
+                || now - upcoming.getFetchedAtUtc() >= NOMINAL_FOREGROUND_INTERVAL_MS - MIN_ATTEMPT_INTERVAL_MS
+                || LaunchSelector.evaluate(upcoming, now).isFocusEligible()) return false;
+        if (!evaluateEligibility(now, upcoming, true, true).allowed) return false;
+        if (pruneWindow(store.load().attemptTimestampsUtc, now).size() >= MAX_ATTEMPTS_PER_HOUR - 4) {
+            return false;
+        }
+        return recordAttemptStarted(now);
+    }
+
     public synchronized boolean recordSuccess(long nowUtc) {
         RefreshBudgetStore.BudgetState current = store.load();
         List<Long> updated = pruneWindow(current.attemptTimestampsUtc, nowUtc);

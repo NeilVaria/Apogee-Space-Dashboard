@@ -57,6 +57,119 @@
                 android:layout_marginBottom="@dimen/space_3"
                 android:background="@color/apogee_divider" />
 
+            <Button
+                android:id="@+id/filter_provider"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/filter_rocket"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/filter_country"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/widget_order"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/show_overview"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/reset_filters"
+                android:text="@string/reset_filters"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/filter_spacex"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/night_auto"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/night_start"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/night_end"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/rotation"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+            <Button
+                android:id="@+id/rotation_pause"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_min"
+                android:layout_marginTop="@dimen/space_2" />
+
+    <Button
+        android:id="@+id/saved_missions"
+        style="@style/ApogeeButtonOutline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="@string/saved_missions" />
+
+            <Button
+                android:id="@+id/history"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/history" />
+            <Button
+                android:id="@+id/explore"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/explore" />
+            <Button
+                android:id="@+id/track"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/track" />
             <!-- Keep screen awake -->
             <LinearLayout
                 android:layout_width="match_parent"

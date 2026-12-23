@@ -2,6 +2,10 @@ package com.apogee.dashboard;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import com.apogee.dashboard.core.domain.DisplayPolicy;
+import com.apogee.dashboard.data.MissionAlerts;
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -81,6 +85,131 @@ public final class MainActivity extends Activity {
 
     private boolean immersiveEnabled = true;
     private boolean isResumed;
+    private com.apogee.dashboard.feature.UpdateDialog updates;
+    private com.apogee.dashboard.feature.TrackDialog track;
+    private com.apogee.dashboard.feature.ExploreDialog explore;
+    private com.apogee.dashboard.feature.HistoryDialog historyDialog;
+    private final DisplayPolicy policy = new DisplayPolicy();
+    private SharedPreferences options;
+    private RepositoryState cachedInput, cachedOutput;
+    private boolean nightActive;
+    private long lastMinute = -1;
+    private boolean schedulePage;
+
+    private RepositoryState displayState() {
+        RepositoryState raw = dataSource.currentState();
+        if (!filtersActive()) return raw;
+        if (cachedInput != raw) {
+            cachedInput = raw;
+            cachedOutput = DisplayPolicy.filter(raw,
+                    options.getBoolean("spacex", false) ? "SpaceX" : options.getString("provider", ""),
+                    options.getString("rocket", ""), options.getString("country", ""));
+        }
+        return cachedOutput;
+    }
+
+    private void updateNight(boolean manual) {
+        long now = clock.nowUtcMillis();
+        lastMinute = now / 60000L;
+        long end = options.getBoolean("night", false)
+                ? DisplayPolicy.nightEnd(now,options.getInt("start",22),options.getInt("end",7)) : 0;
+        long override = options.getLong("manualUntil",0);
+        if (manual || override!=end) {
+            long next = manual ? end : 0;
+            if (next!=override) options.edit().putLong("manualUntil",next).apply();
+            override = next;
+        }
+        nightActive = DisplayPolicy.dim(end,override);
+        if (isResumed) applyWindowPolicies();
+    }
+
+    private void bindOption(int id, String key, String label, int[] values, String[] names) {
+        android.widget.Button button = findViewById(id);
+        int index = 0;
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == options.getInt(key, values[0])) index = i;
+        }
+        button.setText(getString(R.string.option_pair, label, names[index]));
+        final int next = values[(index + 1) % values.length];
+        button.setOnClickListener(v -> {
+            options.edit().putInt(key, next).apply();
+            if ("rotation".equals(key)) {
+                schedulePage = false;
+                policy.advance(0, 0, false);
+            }
+            updateNight(false);
+            bindDisplayOptions();
+            renderActiveScreen(false);
+        });
+    }
+
+    private void bindToggle(int id, String key, String label) {
+        android.widget.Button button = findViewById(id);
+        boolean on = options.getBoolean(key, false);
+        button.setText(getString(R.string.option_pair, label, on ? "On" : "Off"));
+        button.setOnClickListener(v -> {
+            options.edit().putBoolean(key, !on).apply();
+            if ("spacex".equals(key)) options.edit().remove("provider").apply();
+            if ("night".equals(key)) updateNight(false);
+            bindDisplayOptions();
+            renderActiveScreen(false);
+        });
+    }
+
+    private boolean filtersActive() {
+        return options.getBoolean("spacex", false) || !options.getString("provider", "").isEmpty()
+                || !options.getString("rocket", "").isEmpty() || !options.getString("country", "").isEmpty();
+    }
+
+    private void bindFilter(int id, String key, String label) {
+        Button button = findViewById(id);
+        String value = options.getString(key, "");
+        button.setText(getString(R.string.option_pair, label, value.isEmpty() ? "All" : value));
+        button.setOnClickListener(v -> {
+            LaunchSnapshot source = dataSource.currentSnapshot();
+            executors.runOnIo(() -> {
+                java.util.List<String> choices = com.apogee.dashboard.core.domain.Schedule.choices(source,key);
+                executors.runOnMain(() -> {
+                    if (isResumed && !isDestroyed() && router.isSettingsOpen()) showChoices(key,label,choices);
+                });
+            });
+        });
+    }
+
+    private void showChoices(String key,String label,java.util.List<String> rows) {
+        new android.app.AlertDialog.Builder(this).setTitle(label + " · cached values")
+                .setItems(rows.toArray(new String[0]), (dialog, i) -> {
+                    SharedPreferences.Editor editor = options.edit().putString(key, i == 0 ? "" : rows.get(i));
+                    if (key.equals("provider")) editor.putBoolean("spacex", false);
+                    editor.apply();
+                    bindDisplayOptions();
+                    renderActiveScreen(false);
+                }).show();
+    }
+
+    private void bindDisplayOptions() {
+        cachedInput = null;
+        bindFilter(R.id.filter_provider, "provider", "Provider");
+        bindFilter(R.id.filter_rocket, "rocket", "Rocket");
+        bindFilter(R.id.filter_country, "country", "Launch country");
+        findViewById(R.id.reset_filters).setOnClickListener(v -> {
+            options.edit().remove("provider").remove("country").remove("rocket").remove("spacex").apply();
+            bindDisplayOptions();
+            renderActiveScreen(false);
+        });
+        bindOption(R.id.widget_order, "widgets", "Dashboard cards", new int[]{0,1,2,3},
+                new String[]{"Featured / list","List / featured","Featured only","List only"});
+        bindToggle(R.id.show_overview, "overview", "7 / 30 day summary");
+        bindToggle(R.id.filter_spacex, "spacex", "SpaceX only");
+        bindToggle(R.id.night_auto, "night", "Night schedule · UK");
+        bindOption(R.id.night_start, "start", "Night starts", new int[]{22,23,0,19,20,21},
+                new String[]{"22:00","23:00","00:00","19:00","20:00","21:00"});
+        bindOption(R.id.night_end, "end", "Night ends", new int[]{7,8,9,5,6},
+                new String[]{"07:00","08:00","09:00","05:00","06:00"});
+        bindOption(R.id.rotation, "rotation", "Rotate dashboard / schedule",
+                new int[]{0,30,60,120}, new String[]{"Off","30s","60s","120s"});
+        bindToggle(R.id.rotation_pause, "paused", "Pause rotation");
+    }
     private boolean timeReceiverRegistered;
     private String lastRenderedSettingsZone;
     private Object api33BackCallback;
@@ -211,13 +340,24 @@ public final class MainActivity extends Activity {
         if (!isResumed) {
             return;
         }
+        if (lastMinute != nowUtc / 60000L) {
+            updateNight(false);
+            if (router.isSettingsOpen()) syncSettingsOverlay();
+        }
         updateClockHeader(nowUtc);
-        RepositoryState state = dataSource.currentState();
+        RepositoryState state = displayState();
         updateFooter(state, nowUtc);
         LaunchSnapshot snapshot = state.getSnapshot();
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
 
         int liveScrollY = getLiveDashboardScrollY();
+        boolean ambient = router.getCurrentDestination() == Destination.DASHBOARD
+                && !router.isSettingsOpen() && !eval.isFocusEligible()
+                && eval.getFeatured() != null && !options.getBoolean("paused", false);
+        if (policy.advance(clock.elapsedRealtimeMillis(), options.getInt("rotation", 0), ambient)) {
+            schedulePage = !schedulePage;
+            renderActiveScreen(false);
+        }
         if (router.syncFocusEligibility(eval, liveScrollY)) {
             renderActiveScreen(true);
         } else if (router.getCurrentDestination() == Destination.DASHBOARD
@@ -228,8 +368,8 @@ public final class MainActivity extends Activity {
             focusController.onTick(snapshot, eval, nowUtc);
         } else if (router.getCurrentDestination() == Destination.MISSION_DETAIL
                 && detailController != null) {
-            Launch liveRecord = snapshot != null
-                    ? snapshot.findById(router.getSelectedLaunchId())
+            Launch liveRecord = dataSource.currentSnapshot() != null
+                    ? dataSource.currentSnapshot().findById(router.getSelectedLaunchId())
                     : null;
             Launch toShow = liveRecord != null
                     ? liveRecord
@@ -369,6 +509,7 @@ public final class MainActivity extends Activity {
                     @Override
                     public void onSelectBrightnessPreset(DisplayBrightnessPreset preset) {
                         displayPreferences.setBrightnessPreset(preset);
+                        updateNight(true);
                         applyWindowPolicies();
                         syncSettingsOverlay();
                         Log.i(TAG, "App-window brightness preset set: " + preset.getPrefKey());
@@ -407,12 +548,22 @@ public final class MainActivity extends Activity {
                 app.getDiagnosticsBridge(),
                 executors);
         settingsController.attach(settingsOverlayContainer);
+        findViewById(R.id.track).setOnClickListener(v ->
+                track = new com.apogee.dashboard.feature.TrackDialog(this));
+        findViewById(R.id.explore).setOnClickListener(v ->
+                explore = new com.apogee.dashboard.feature.ExploreDialog(this));
+        findViewById(R.id.history).setOnClickListener(v ->
+                historyDialog = new com.apogee.dashboard.feature.HistoryDialog(this));
+        findViewById(R.id.saved_missions).setOnClickListener(v -> showFavourites());
+        options = getSharedPreferences("expansion", MODE_PRIVATE);
+        bindDisplayOptions();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         isResumed = true;
+        updateNight(false);
         dataSource.setListener(snapshotListener);
         dataSource.onForegroundResume();
         registerTimeReceiver();
@@ -435,7 +586,24 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         isResumed = false;
+        if (updates != null) {
+            updates.close();
+            updates = null;
+        }
+        if (track != null) {
+            track.close();
+            track = null;
+        }
+        if (explore != null) {
+            explore.close();
+            explore = null;
+        }
+        if (historyDialog != null) {
+            historyDialog.close();
+            historyDialog = null;
+        }
         foregroundTicker.stop();
+        policy.advance(0, 0, false);
         unregisterTimeReceiver();
         dataSource.onForegroundPause();
         dataSource.setListener(null);
@@ -562,7 +730,7 @@ public final class MainActivity extends Activity {
 
     private void renderActiveScreen(boolean forceAttach) {
         long nowUtc = clock.nowUtcMillis();
-        RepositoryState state = dataSource.currentState();
+        RepositoryState state = displayState();
         LaunchSnapshot snapshot = state.getSnapshot();
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
         updateClockHeader(nowUtc);
@@ -573,7 +741,7 @@ public final class MainActivity extends Activity {
         Destination destination = router.getCurrentDestination();
 
         if (destination == Destination.MISSION_DETAIL) {
-            Launch liveRecord = snapshot != null ? snapshot.findById(router.getSelectedLaunchId()) : null;
+            Launch liveRecord = dataSource.currentSnapshot() != null ? dataSource.currentSnapshot().findById(router.getSelectedLaunchId()) : null;
             if (liveRecord != null) {
                 router.syncLiveSelectedLaunch(liveRecord);
             }
@@ -594,7 +762,8 @@ public final class MainActivity extends Activity {
                     }
                 }
                 if (detailController != null) {
-                    detailController.bind(
+                    findViewById(R.id.mission_actions).setOnClickListener(v -> missionActions(toShow));
+                detailController.bind(
                             toShow,
                             liveRecord == null,
                             router.getDetailChangeSummary(),
@@ -631,21 +800,158 @@ public final class MainActivity extends Activity {
         } else {
             dashboardController.updateHighlightedLaunch(router.getSelectedLaunchId());
         }
+        dashboardController.configure(options.getBoolean("spacex", false), filtersActive(),
+                options.getInt("widgets", 0), options.getBoolean("overview", false), schedulePage,
+                options.getInt("rotation", 0), options.getBoolean("paused", false));
         dashboardController.renderFull(state, nowUtc);
+        Button pin = findViewById(R.id.pinned_mission);
+        SharedPreferences saved = MissionAlerts.prefs(this);
+        String pinnedId = saved.getString("pin", null);
+        Launch pinned = pinnedId == null || snapshot == null || snapshot.isSynthetic() ? null
+                : snapshot.findById(pinnedId);
+        boolean showPin = pinnedId != null && snapshot != null && !snapshot.isSynthetic()
+                && !snapshot.isLoading() && (!filtersActive() || pinned != null);
+        pin.setVisibility(showPin ? View.VISIBLE : View.GONE);
+        if (showPin) {
+            String condition = eval.isClockBad() ? " · clock uncertain" : eval.isStale() ? " · stale" : "";
+            pin.setText(getString(R.string.option_pair, "Pinned"+condition, pinned == null
+                    ? "Missing from feed · outcome unknown" : pinned.getStatus().name().replace('_',' ')+" · "+pinned.getName()));
+            pin.setOnClickListener(v -> openSaved(pinnedId));
+        }
         syncApi33BackCallback();
+    }
+
+    private void openSaved(String id) {
+        LaunchSnapshot raw = dataSource.currentSnapshot();
+        if (raw == null || raw.isLoading() || raw.isSynthetic()) {
+            message("Open the live or cached schedule first");
+            return;
+        }
+        Launch l = raw.findById(id);
+        if (l != null) {
+            openSavedDetail(l);
+            return;
+        }
+        executors.runOnIo(() -> {
+            Launch saved = MissionAlerts.readSaved(getApplicationContext(),id);
+            executors.runOnMain(() -> {
+                if (!isResumed || isDestroyed() || dataSource.currentSnapshot()!=raw) return;
+                openSavedDetail(saved);
+            });
+        });
+    }
+
+    private void openSavedDetail(Launch l) {
+        if (l == null) {
+            message("Last known details unavailable");
+            return;
+        }
+        captureDashboardScrollIfActive();
+        router.openMissionDetail(l);
+        syncSettingsOverlay();
+        renderActiveScreen(true);
+    }
+
+    private void message(String text) {
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    private void showFavourites() {
+        SharedPreferences p = MissionAlerts.prefs(this);
+        String[] ids = p.getStringSet("ids", java.util.Collections.emptySet()).toArray(new String[0]);
+        String[] labels = new String[ids.length];
+        for (int i = 0; i < ids.length; i++) labels[i] = p.getString("label." + ids[i], ids[i]);
+        if (ids.length == 0) {
+            message("Open mission details to add a favourite");
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.saved_missions)
+                .setItems(labels, (dialog, index) -> openSaved(ids[index])).show();
+    }
+
+    private void missionActions(Launch launch) {
+        LaunchSnapshot raw = dataSource.currentSnapshot();
+        if (raw == null || raw.isSynthetic() || raw.isLoading()) {
+            message("Saved missions require a live or cached schedule");
+            return;
+        }
+        SharedPreferences p = MissionAlerts.prefs(this);
+        String id = launch.getId();
+        boolean favourite = p.getStringSet("ids", java.util.Collections.emptySet()).contains(id);
+        boolean pinned = id.equals(p.getString("pin", null));
+        boolean alert = p.getBoolean("alert." + id, false);
+        String[] items = {favourite ? "Remove favourite and alerts" : "Add favourite",
+                pinned ? "Unpin" : "Favourite and pin to dashboard",
+                alert ? "Disable reminder" : "Favourite and request reminder · 15 min before NET",
+                "Observed changes", "Mission updates · LL2", "Official webcast and QR"};
+        new AlertDialog.Builder(this).setTitle(launch.getName()).setItems(items, (dialog, action) -> {
+            ApogeeApplication app = (ApogeeApplication) getApplication();
+            if (action == 4 || action == 5) {
+                updates = new com.apogee.dashboard.feature.UpdateDialog(this,id,action==5);
+                return;
+            }
+            if (action == 3) {
+                executors.runOnIo(() -> {
+                    String text = app.getArchive().observations(id);
+                    executors.runOnMain(() -> {
+                        if (isResumed && !isDestroyed() && id.equals(router.getSelectedLaunchId())) {
+                            new AlertDialog.Builder(this).setTitle("Observed changes · LL2")
+                                    .setMessage(text).setPositiveButton(android.R.string.ok, null).show();
+                        }
+                    });
+                });
+                return;
+            }
+            if (action == 2 && !alert && Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 15);
+                message("After granting permission, choose the reminder again");
+                return;
+            }
+            java.util.Set<String> ids = new java.util.HashSet<>(
+                    p.getStringSet("ids", java.util.Collections.emptySet()));
+            SharedPreferences.Editor editor = p.edit();
+            boolean remove = action == 0 && favourite;
+            if (remove) {
+                ids.remove(id);
+                MissionAlerts.cancel(this, id);
+                editor.remove("label." + id).remove("saved." + id).remove("alert." + id)
+                        .remove("armed." + id).remove("sent." + id);
+                if (pinned) editor.remove("pin");
+            } else {
+                if (!favourite && ids.size() >= 20) {
+                    message("Remove a favourite first · 20 saved");
+                    return;
+                }
+                ids.add(id);
+                editor.putString("label." + id, launch.getName());
+                if (action == 1) editor.putString("pin", pinned ? null : id);
+                if (action == 2) editor.putBoolean("alert." + id, !alert);
+            }
+            editor.putStringSet("ids", ids).apply();
+            executors.runOnIo(() -> {
+                try {
+                    app.getArchive().reconcileLatest(null);
+                } catch (RuntimeException failure) {
+                    executors.runOnMain(() -> message("Alarm scheduling unavailable"));
+                }
+            });
+            message(remove ? "Favourite removed" : "Preferences saved · alerts require a fresh exact future NET");
+        }).show();
     }
 
     private void syncSettingsOverlay() {
         boolean open = router.isSettingsOpen();
         settingsOverlayContainer.setVisibility(open ? View.VISIBLE : View.GONE);
         if (open) {
-            RepositoryState state = dataSource.currentState();
+            RepositoryState state = displayState();
             boolean refreshing = state != null && state.isRefreshing();
             String zoneLabel = TimeFormatter.formatUkZoneDisplay(clock.nowUtcMillis());
             lastRenderedSettingsZone = zoneLabel;
             settingsController.renderState(
                     displayPreferences.isKeepScreenAwake(),
-                    displayPreferences.getBrightnessPreset(),
+                    nightActive ? DisplayBrightnessPreset.NIGHT : displayPreferences.getBrightnessPreset(),
                     immersiveEnabled,
                     refreshing,
                     zoneLabel,
@@ -658,7 +964,7 @@ public final class MainActivity extends Activity {
         WindowWakeHelper.applyForegroundWindowState(
                 getWindow(),
                 displayPreferences.isKeepScreenAwake(),
-                displayPreferences.getBrightnessPreset());
+                nightActive ? DisplayBrightnessPreset.NIGHT : displayPreferences.getBrightnessPreset());
     }
 
     private void updateClockHeader(long nowUtc) {

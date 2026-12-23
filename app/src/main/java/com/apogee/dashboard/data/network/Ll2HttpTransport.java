@@ -79,6 +79,10 @@ public final class Ll2HttpTransport implements HttpTransport {
 
     @Override
     public HttpResponse get(String urlString) throws TransportException {
+        return request(urlString, null);
+    }
+
+    public HttpResponse request(String urlString, java.io.OutputStream media) throws TransportException {
         if (urlString == null || !urlString.toLowerCase(Locale.US).startsWith("https://")) {
             throw new TransportException(
                     TransportException.Kind.NON_HTTPS_URL,
@@ -101,8 +105,8 @@ public final class Ll2HttpTransport implements HttpTransport {
             }
             conn = connectionOpener.open(url);
             conn.setRequestMethod("GET");
-            conn.setRequestProperty("Accept", "application/json");
-            conn.setRequestProperty("User-Agent", "APOGEE/0.1 (Launch Library 2 client)");
+            conn.setRequestProperty("Accept", media == null ? "application/json" : "image/jpeg,image/png");
+            conn.setRequestProperty("User-Agent", "APOGEE/0.1");
             conn.setConnectTimeout((int) Math.min(connectTimeoutMs, totalDeadlineMs));
             conn.setReadTimeout((int) Math.min(readTimeoutMs, totalDeadlineMs));
             conn.setInstanceFollowRedirects(false);
@@ -148,6 +152,22 @@ public final class Ll2HttpTransport implements HttpTransport {
             activeStreamRef.set(stream);
             checkDeadline(deadlineNs, deadlineExpired);
 
+            if (media != null) {
+                if (statusCode == 200) {
+                    byte[] buffer = new byte[8192];
+                    int count = 0;
+                    int n;
+                    while ((n = stream.read(buffer)) != -1) {
+                        checkDeadline(deadlineNs, deadlineExpired);
+                        count += n;
+                        if (count > 4194304) throw new TransportException(
+                                TransportException.Kind.OVERSIZED_BODY, "Image exceeds 4 MiB");
+                        media.write(buffer,0,n);
+                    }
+                }
+                checkDeadline(deadlineNs, deadlineExpired);
+                return new HttpResponse(statusCode,"",retryAfter);
+            }
             String body = readBoundedUtf8(stream, deadlineNs, deadlineExpired);
             checkDeadline(deadlineNs, deadlineExpired);
             return new HttpResponse(statusCode, body, retryAfter);

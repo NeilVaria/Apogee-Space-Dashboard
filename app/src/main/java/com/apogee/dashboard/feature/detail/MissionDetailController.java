@@ -39,7 +39,14 @@ public final class MissionDetailController implements ScreenController {
     private TextView localTimeView;
     private TextView utcTimeView;
     private TextView precisionView;
+    private TextView windowCountdown;
     private TextView windowView;
+
+    private void updateWindow(Launch l, DashboardEvaluation eval, long now, boolean missing) {
+        String text = com.apogee.dashboard.core.domain.MissionPolicy.window(l, eval, now, missing);
+        windowCountdown.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        windowCountdown.setText(text);
+    }
     private TextView sourceUpdatedView;
     private TextView fullLaunchNameView;
     private View missionNameGroup;
@@ -73,6 +80,7 @@ public final class MissionDetailController implements ScreenController {
         localTimeView = rootView.findViewById(R.id.detail_local_time);
         utcTimeView = rootView.findViewById(R.id.detail_utc_time);
         precisionView = rootView.findViewById(R.id.detail_precision);
+        windowCountdown = rootView.findViewById(R.id.window_countdown);
         windowView = rootView.findViewById(R.id.detail_window);
         sourceUpdatedView = rootView.findViewById(R.id.detail_source_updated);
         fullLaunchNameView = rootView.findViewById(R.id.detail_full_launch_name);
@@ -126,6 +134,7 @@ public final class MissionDetailController implements ScreenController {
         if (rootView == null || launch == null) {
             return;
         }
+        updateWindow(launch, eval, nowUtc, missingFromFeed);
         String key = buildVisualKey(launch, missingFromFeed, changeSummary, eval, nowUtc);
         if (!key.equals(lastVisualKey)) {
             bind(launch, missingFromFeed, changeSummary, eval, nowUtc);
@@ -158,6 +167,7 @@ public final class MissionDetailController implements ScreenController {
             changeBanner.setVisibility(View.GONE);
         }
 
+        updateWindow(launch, eval, nowUtc, missingFromFeed);
         bindTimingNote(launch, eval, nowUtc);
 
         localTimeView.setText(TimeFormatter.formatLaunchScheduleSummary(launch));

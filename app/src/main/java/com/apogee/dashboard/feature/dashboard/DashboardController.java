@@ -82,6 +82,38 @@ public final class DashboardController implements ScreenController {
     private String highlightedLaunchId;
     private int pendingScrollY;
     private boolean hasPendingScrollRestore;
+    private boolean filtered, schedulePage;
+
+    private boolean overview;
+    private long overviewMinute = -1;
+
+    public void configure(boolean spaceX, boolean active, int cards, boolean showSummary,
+            boolean schedule, int seconds, boolean paused) {
+        filtered = active;
+        overview = (showSummary && cards != 2) || schedule;
+        View hero = rootView.findViewById(R.id.hero_scroll);
+        View list = rootView.findViewById(R.id.list_card);
+        View gap = rootView.findViewById(R.id.card_gap);
+        ViewGroup split = (ViewGroup) hero.getParent();
+        View first = cards == 1 ? list : hero;
+        if (split.getChildAt(0) != first) {
+            split.removeView(first);
+            split.addView(first, 0);
+            split.removeView(gap);
+            split.addView(gap, 1);
+        }
+        list.setVisibility(!schedule && cards == 2 ? View.GONE : View.VISIBLE);
+        gap.setVisibility(!schedule && cards < 2 ? View.VISIBLE : View.GONE);
+        schedule = schedule || cards == 3;
+        schedulePage = schedule;
+        TextView title = rootView.findViewById(R.id.display_heading);
+        String heading = spaceX ? "SpaceX only" : active ? "Filtered" : schedule ? "Schedule" : "Launch dashboard";
+        if (seconds > 0) heading += paused ? " · Paused" : " · " + seconds + "s";
+        title.setText(heading);
+        rootView.findViewById(R.id.hero_scroll).setVisibility(schedule ? View.GONE : View.VISIBLE);
+        TextView listTitle = rootView.findViewById(R.id.schedule_heading);
+        listTitle.setText(schedule ? "Launch schedule" : "Following launches");
+    }
 
     public DashboardController(Callbacks callbacks) {
         this.callbacks = callbacks;
@@ -210,7 +242,7 @@ public final class DashboardController implements ScreenController {
         LaunchSnapshot snapshot = state.getSnapshot();
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
         String key = buildStateVisualKey(state, snapshot, eval);
-        if (!key.equals(lastVisualKey)) {
+        if (!key.equals(lastVisualKey) || (overview && overviewMinute != nowUtc / 60000L)) {
             lastVisualKey = key;
             bindEvaluation(state, snapshot, eval, nowUtc);
             return;
@@ -228,6 +260,7 @@ public final class DashboardController implements ScreenController {
         Context context = rootView.getContext();
         DisplayCategory category = eval.getDisplayCategory();
 
+        overviewMinute = nowUtc / 60000L;
         bindBanner(context, snapshot, eval);
 
         if (state.isNoCacheError()) {
@@ -256,8 +289,8 @@ public final class DashboardController implements ScreenController {
             loadingPanel.setVisibility(View.GONE);
             emptyPanel.setVisibility(View.VISIBLE);
             contentSplit.setVisibility(View.GONE);
-            emptyTitle.setText(R.string.empty_title);
-            emptyBody.setText(R.string.empty_body);
+            emptyTitle.setText(filtered ? R.string.no_matches : R.string.empty_title);
+            emptyBody.setText(filtered ? R.string.no_matches_body : R.string.empty_body);
             emptyRefreshButton.setText(R.string.check_again_action);
             return;
         }
@@ -281,7 +314,15 @@ public final class DashboardController implements ScreenController {
 
         final Launch featured = eval.getFeatured();
         bindHeroCard(context, featured, eval, nowUtc);
-        bindUpcomingList(context, eval.getUpcomingFollowing(), nowUtc);
+        bindUpcomingList(context, schedulePage ? eval.getAllCandidates() : eval.getUpcomingFollowing(), nowUtc);
+        if (overview) {
+            TextView summary = new TextView(context);
+            summary.setText(com.apogee.dashboard.core.domain.Schedule.overview(snapshot, nowUtc));
+            summary.setTextColor(UiColorHelper.getColor(context, R.color.apogee_accent));
+            int pad = dpToPx(context, 12);
+            summary.setPadding(pad, pad, pad, pad);
+            upcomingListContainer.addView(summary, 0);
+        }
 
         if (targetScrollY > 0 && upcomingScroll != null) {
             upcomingScroll.post(new Runnable() {
