@@ -155,72 +155,79 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <!-- Featured mission hero card -->
-        <LinearLayout
-            android:id="@+id/hero_card"
+        <!-- Featured mission hero card (scrolls smoothly on 200% font scale or >100-char titles) -->
+        <ScrollView
+            android:id="@+id/hero_scroll"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1.14"
             android:background="@drawable/bg_hero_panel"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:paddingLeft="@dimen/space_5"
-            android:paddingTop="@dimen/space_4"
-            android:paddingRight="@dimen/space_5"
-            android:paddingBottom="@dimen/space_4">
+            android:fadeScrollbars="false"
+            android:fillViewport="true">
 
             <LinearLayout
+                android:id="@+id/hero_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:paddingLeft="@dimen/space_5"
+                android:paddingTop="@dimen/space_4"
+                android:paddingRight="@dimen/space_5"
+                android:paddingBottom="@dimen/space_4">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/ApogeeTextEyebrow"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/next_launch_eyebrow" />
+
+                    <View
+                        android:id="@+id/hero_status_dot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_status_dot" />
+
+                    <TextView
+                        android:id="@+id/hero_status_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="7dp"
+                        android:letterSpacing="0.04"
+                        android:textAllCaps="true"
+                        android:textColor="@color/apogee_positive"
+                        android:textSize="@dimen/text_secondary"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    style="@style/ApogeeTextEyebrow"
-                    android:layout_width="0dp"
+                    android:id="@+id/hero_title"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/next_launch_eyebrow" />
-
-                <View
-                    android:id="@+id/hero_status_dot"
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:background="@drawable/bg_status_dot" />
-
-                <TextView
-                    android:id="@+id/hero_status_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="7dp"
-                    android:letterSpacing="0.04"
-                    android:textAllCaps="true"
-                    android:textColor="@color/apogee_positive"
-                    android:textSize="@dimen/text_secondary"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:ellipsize="end"
+                    android:maxLines="3"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="@dimen/text_hero_title"
                     android:textStyle="bold" />
-            </LinearLayout>
 
-            <TextView
-                android:id="@+id/hero_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:textColor="@color/apogee_text_primary"
-                android:textSize="@dimen/text_hero_title"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/hero_subtitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/apogee_text_secondary"
-                android:textSize="@dimen/text_body" />
+                <TextView
+                    android:id="@+id/hero_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="@dimen/text_body" />
 
             <TextView
                 android:id="@+id/hero_timer_label"
@@ -422,7 +429,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/mission_details_action" />
             </LinearLayout>
-        </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
         <View
             android:layout_width="@dimen/space_4"
@@ -438,11 +446,14 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="wrap_content"
                 android:gravity="center_vertical"
+                android:minHeight="46dp"
                 android:orientation="horizontal"
                 android:paddingLeft="@dimen/space_4"
-                android:paddingRight="@dimen/space_4">
+                android:paddingTop="@dimen/space_2"
+                android:paddingRight="@dimen/space_4"
+                android:paddingBottom="@dimen/space_2">
 
                 <TextView
                     android:layout_width="0dp"

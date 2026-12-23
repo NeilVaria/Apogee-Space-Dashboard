@@ -15,9 +15,11 @@
     <string name="row_subtitle_format">%1$s · %2$s</string>
 
     <string name="dashboard_title">Launch dashboard</string>
+    <string name="dashboard_coverage_cap">Next %1$d returned launches · UK time</string>
     <string name="next_launch_eyebrow">NEXT LAUNCH</string>
     <string name="following_launches_title">Following launches</string>
     <string name="timer_label_countdown">T− SCHEDULED COUNTDOWN</string>
+    <string name="timer_label_tentative_countdown">T− TENTATIVE COUNTDOWN</string>
     <string name="timer_label_planned">PLANNED TIMING</string>
     <string name="mission_details_action">Mission details  ›</string>
     <string name="view_details_action">View mission</string>
@@ -25,6 +27,11 @@
     <string name="refreshing_action">Refreshing…</string>
     <string name="check_again_action">Check again</string>
     <string name="retry_action">Retry</string>
+
+    <string name="dashboard_banner_clock">Device clock appears out of sync — live countdowns paused until clock is verified.</string>
+    <string name="dashboard_banner_very_stale">Last known schedule (%1$s old) — may have changed since last update.</string>
+    <string name="dashboard_banner_stale">Cached schedule is %1$s old — live countdowns paused until refreshed.</string>
+    <string name="dashboard_banner_partial">Partial schedule loaded — some upstream launch records were skipped.</string>
 
     <string name="status_scheduled">SCHEDULED</string>
     <string name="status_tentative">TENTATIVE</string>
@@ -59,17 +66,27 @@
     <string name="detail_section_timing">LAUNCH TIMING</string>
     <string name="detail_section_overview">MISSION OVERVIEW</string>
     <string name="detail_section_vehicle">VEHICLE &amp; LAUNCH SITE</string>
+    <string name="detail_label_mission">Mission</string>
     <string name="detail_label_local_time">Local (UK)</string>
     <string name="detail_label_utc_time">UTC Reference</string>
     <string name="detail_label_precision">Precision</string>
     <string name="detail_label_window">Launch Window</string>
+    <string name="detail_label_source_updated">Source Updated</string>
     <string name="detail_label_provider">Launch Provider</string>
     <string name="detail_label_vehicle">Launch Vehicle</string>
     <string name="detail_label_orbit">Target Orbit</string>
     <string name="detail_label_site">Launch Site</string>
-    <string name="detail_missing_notice">No longer in upcoming feed; outcome not confirmed.</string>
+    <string name="detail_missing_notice">No longer in upcoming feed — showing last known details; outcome is not confirmed.</string>
+    <string name="detail_change_notice">Updated on refresh: %1$s</string>
     <string name="detail_window_unavailable">Not specified</string>
     <string name="detail_utc_unavailable">Exact UTC instant not confirmed</string>
+    <string name="detail_source_updated_unavailable">Not supplied by source</string>
+    <string name="detail_attribution">Schedule data: Launch Library 2 (The Space Devs)</string>
+    <string name="detail_timing_note_clock">Device clock mismatch detected — live countdown suppressed.</string>
+    <string name="detail_timing_note_very_stale">Cached schedule is over 24 hours old — timing may have changed.</string>
+    <string name="detail_timing_note_stale">Cached schedule is stale — timing may have changed since last update.</string>
+    <string name="detail_timing_note_passed_net">Scheduled time has passed — awaiting official status update; outcome is not inferred.</string>
+    <string name="detail_timing_note_hold">Launch is on hold — countdown paused until a new time is confirmed.</string>
 
     <string name="footer_condition_fresh">Schedule current</string>
     <string name="footer_condition_stale">Schedule stale</string>
@@ -91,7 +108,7 @@
     <string name="settings_exit_app">Exit APOGEE</string>
     <string name="settings_on">On</string>
     <string name="settings_off">Off</string>
-    <string name="settings_footer_note">APOGEE v0.1.0-b04 · Schedule data: Launch Library 2 (The Space Devs) · No Google services or background telemetry.</string>
+    <string name="settings_footer_note">APOGEE v0.1.0-b06 · Schedule data: Launch Library 2 (The Space Devs) · No Google services or background telemetry.</string>
 
     <string name="unit_days">DAYS</string>
     <string name="unit_hrs">HRS</string>

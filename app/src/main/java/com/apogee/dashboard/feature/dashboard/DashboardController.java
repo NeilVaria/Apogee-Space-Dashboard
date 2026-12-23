@@ -14,17 +14,20 @@ import com.apogee.dashboard.core.domain.DisplayCategory;
 import com.apogee.dashboard.core.domain.Launch;
 import com.apogee.dashboard.core.domain.LaunchSelector;
 import com.apogee.dashboard.core.domain.LaunchSnapshot;
+import com.apogee.dashboard.core.domain.LaunchStatus;
 import com.apogee.dashboard.core.domain.RepositoryState;
 import com.apogee.dashboard.core.domain.TimeFormatter;
 import com.apogee.dashboard.core.navigation.ScreenController;
+import com.apogee.dashboard.data.ll2.Ll2Adapter;
 import com.apogee.dashboard.feature.common.UiColorHelper;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Native Java/XML dashboard screen controller.
+ * Native Java/XML dashboard screen controller (B05: R01, R03–R06, T03, T04, T08).
  * Renders featured mission, monotonic-ticked countdown (without bulk rebinding),
- * upcoming scrollable list, and explicit loading/empty/stale/delayed/hold states.
+ * bounded upcoming scrollable list with explicit page-cap coverage label,
+ * and honest loading/empty/error/stale/clock-warning/partial/hold states.
  */
 public final class DashboardController implements ScreenController {
     public interface Callbacks {
@@ -75,14 +78,26 @@ public final class DashboardController implements ScreenController {
     private String lastVisualKey;
     private String highlightedLaunchId;
     private int pendingScrollY;
+    private boolean hasPendingScrollRestore;
 
     public DashboardController(Callbacks callbacks) {
         this.callbacks = callbacks;
     }
 
+    /**
+     * Sets initial selection and scroll offset when attaching or returning from Mission Detail.
+     */
     public void setInitialState(String highlightedLaunchId, int initialScrollY) {
         this.highlightedLaunchId = highlightedLaunchId;
         this.pendingScrollY = Math.max(0, initialScrollY);
+        this.hasPendingScrollRestore = true;
+    }
+
+    /**
+     * Updates highlighted selection without overriding the user's current live scroll offset.
+     */
+    public void updateHighlightedLaunch(String highlightedLaunchId) {
+        this.highlightedLaunchId = highlightedLaunchId;
     }
 
     public int getCurrentScrollY() {
@@ -126,6 +141,8 @@ public final class DashboardController implements ScreenController {
         heroSite = rootView.findViewById(R.id.hero_site);
         heroLocation = rootView.findViewById(R.id.hero_location);
         heroDetailsButton = rootView.findViewById(R.id.hero_details_button);
+
+        applyLargeFontHeroErgonomics(container.getContext());
 
         upcomingCountLabel = rootView.findViewById(R.id.upcoming_count_label);
         upcomingScroll = rootView.findViewById(R.id.upcoming_scroll);
@@ -174,14 +191,13 @@ public final class DashboardController implements ScreenController {
         }
         LaunchSnapshot snapshot = state.getSnapshot();
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
-        lastVisualKey = buildVisualKey(snapshot, eval) + "|" + state.isNoCacheError()
-                + "|" + (state.getErrorMessage() != null ? state.getErrorMessage() : "");
+        lastVisualKey = buildStateVisualKey(state, snapshot, eval);
         bindEvaluation(state, snapshot, eval, nowUtc);
     }
 
     /**
      * Updates only the countdown digits on 1 Hz ticks without rebinding the full layout,
-     * falling back to a full rebind only if the featured launch or display category transitions.
+     * falling back to a full rebind only if the featured launch, timing, or display state transitions.
      */
     public void onTick(RepositoryState state, long nowUtc) {
         if (rootView == null || state == null) {
@@ -189,8 +205,7 @@ public final class DashboardController implements ScreenController {
         }
         LaunchSnapshot snapshot = state.getSnapshot();
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
-        String key = buildVisualKey(snapshot, eval) + "|" + state.isNoCacheError()
-                + "|" + (state.getErrorMessage() != null ? state.getErrorMessage() : "");
+        String key = buildStateVisualKey(state, snapshot, eval);
         if (!key.equals(lastVisualKey)) {
             lastVisualKey = key;
             bindEvaluation(state, snapshot, eval, nowUtc);
@@ -209,7 +224,7 @@ public final class DashboardController implements ScreenController {
         Context context = rootView.getContext();
         DisplayCategory category = eval.getDisplayCategory();
 
-        bindBanner(snapshot);
+        bindBanner(context, snapshot, eval);
 
         if (state.isNoCacheError()) {
             countLabel.setText(R.string.footer_condition_error);
@@ -247,28 +262,37 @@ public final class DashboardController implements ScreenController {
         emptyPanel.setVisibility(View.GONE);
         contentSplit.setVisibility(View.VISIBLE);
 
-        int total = eval.getAllCandidates().size();
-        countLabel.setText(String.format(
-                Locale.UK, "%d %s · UK time", total, total == 1 ? "mission" : "missions"));
+        // Preserve live scroll position across in-place rebinds, or consume one-shot restore on attach/back.
+        final int targetScrollY;
+        if (hasPendingScrollRestore) {
+            targetScrollY = pendingScrollY;
+            hasPendingScrollRestore = false;
+        } else if (upcomingScroll != null) {
+            targetScrollY = upcomingScroll.getScrollY();
+        } else {
+            targetScrollY = 0;
+        }
+
+        countLabel.setText(formatCoverageLabel(context, snapshot, eval.getAllCandidates().size()));
 
         final Launch featured = eval.getFeatured();
         bindHeroCard(context, featured, eval, nowUtc);
         bindUpcomingList(context, eval.getUpcomingFollowing(), nowUtc);
 
-        if (pendingScrollY > 0 && upcomingScroll != null) {
-            final int targetY = pendingScrollY;
+        if (targetScrollY > 0 && upcomingScroll != null) {
             upcomingScroll.post(new Runnable() {
                 @Override
                 public void run() {
                     if (upcomingScroll != null) {
-                        upcomingScroll.scrollTo(0, targetY);
+                        upcomingScroll.scrollTo(0, targetScrollY);
                     }
                 }
             });
         }
     }
 
-    private void bindBanner(final LaunchSnapshot snapshot) {
+    private void bindBanner(
+            Context context, final LaunchSnapshot snapshot, DashboardEvaluation eval) {
         if (snapshot != null && snapshot.getNoticeBanner() != null
                 && !snapshot.getNoticeBanner().trim().isEmpty()) {
             bannerView.setVisibility(View.VISIBLE);
@@ -285,9 +309,42 @@ public final class DashboardController implements ScreenController {
             } else {
                 bannerAction.setVisibility(View.GONE);
             }
-        } else {
-            bannerView.setVisibility(View.GONE);
+            return;
         }
+
+        if (eval.isClockBad()) {
+            bannerView.setVisibility(View.VISIBLE);
+            bannerText.setText(R.string.dashboard_banner_clock);
+            bannerAction.setVisibility(View.GONE);
+            return;
+        }
+
+        if (eval.isVeryStale()) {
+            bannerView.setVisibility(View.VISIBLE);
+            bannerText.setText(context.getString(
+                    R.string.dashboard_banner_very_stale,
+                    TimeFormatter.formatAgeHuman(eval.getSnapshotAgeMinutes())));
+            bannerAction.setVisibility(View.GONE);
+            return;
+        }
+
+        if (eval.isStale()) {
+            bannerView.setVisibility(View.VISIBLE);
+            bannerText.setText(context.getString(
+                    R.string.dashboard_banner_stale,
+                    TimeFormatter.formatAgeHuman(eval.getSnapshotAgeMinutes())));
+            bannerAction.setVisibility(View.GONE);
+            return;
+        }
+
+        if (snapshot != null && snapshot.isPartial()) {
+            bannerView.setVisibility(View.VISIBLE);
+            bannerText.setText(R.string.dashboard_banner_partial);
+            bannerAction.setVisibility(View.GONE);
+            return;
+        }
+
+        bannerView.setVisibility(View.GONE);
     }
 
     private void bindHeroCard(
@@ -310,7 +367,9 @@ public final class DashboardController implements ScreenController {
         heroSubtitle.setText(context.getString(R.string.hero_subtitle_format, provider, rocket));
 
         if (eval.isCountdownActive()) {
-            heroTimerLabel.setText(R.string.timer_label_countdown);
+            heroTimerLabel.setText(featured.getStatus() == LaunchStatus.TENTATIVE
+                    ? R.string.timer_label_tentative_countdown
+                    : R.string.timer_label_countdown);
             heroCountdownRow.setVisibility(View.VISIBLE);
             heroStateText.setVisibility(View.GONE);
             bindCountdownDigits(eval.getCountdownSeconds());
@@ -321,7 +380,8 @@ public final class DashboardController implements ScreenController {
             heroStateText.setText(resolveStateCopy(context, eval));
         }
 
-        heroWhen.setText(TimeFormatter.formatLaunchScheduleSummary(featured));
+        String summary = TimeFormatter.formatLaunchScheduleSummary(featured);
+        heroWhen.setText(summary);
 
         heroSite.setText(featured.getSite() != null
                 ? featured.getSite()
@@ -331,6 +391,9 @@ public final class DashboardController implements ScreenController {
                 featured.getLocation() != null && !featured.getLocation().isEmpty()
                         ? View.VISIBLE
                         : View.GONE);
+
+        heroCard.setContentDescription(
+                featured.getName() + ", " + context.getString(badge.labelRes) + ", " + summary);
 
         View.OnClickListener openFeatured = new View.OnClickListener() {
             @Override
@@ -342,7 +405,10 @@ public final class DashboardController implements ScreenController {
         heroDetailsButton.setOnClickListener(openFeatured);
     }
 
-    private void bindCountdownDigits(long totalSeconds) {
+    private void bindCountdownDigits(Long totalSeconds) {
+        if (totalSeconds == null) {
+            return;
+        }
         TimeFormatter.CountdownParts parts = TimeFormatter.splitCountdown(totalSeconds);
         int daysVisibility = parts.showDays ? View.VISIBLE : View.GONE;
         unitDaysGroup.setVisibility(daysVisibility);
@@ -410,10 +476,14 @@ public final class DashboardController implements ScreenController {
                     ? launch.getRocket()
                     : context.getString(R.string.vehicle_unavailable);
             subtitle.setText(context.getString(R.string.row_subtitle_format, provider, rocket));
-            timePrimary.setText(TimeFormatter.formatRowPrimaryTime(launch));
-            timeSecondary.setText(TimeFormatter.formatRowSecondaryDate(launch, nowUtc));
+            String primaryTime = TimeFormatter.formatRowPrimaryTime(launch);
+            String secondaryTime = TimeFormatter.formatRowSecondaryDate(launch, nowUtc);
+            timePrimary.setText(primaryTime);
+            timeSecondary.setText(secondaryTime);
             divider.setVisibility(i == size - 1 ? View.GONE : View.VISIBLE);
             rowRoot.setSelected(launch.getId().equals(highlightedLaunchId));
+            rowRoot.setContentDescription(launch.getName() + ", "
+                    + context.getString(badge.labelRes) + ", " + primaryTime + " " + secondaryTime);
 
             rowRoot.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -425,17 +495,110 @@ public final class DashboardController implements ScreenController {
         }
     }
 
+    /**
+     * At large system font scales (>= 1.5x, e.g. 200% T08), compact hero title/subtitle line caps
+     * and countdown digit sizing (still in scaled sp) keep the primary countdown and scheduled
+     * launch time visible above the fold without scrolling (SCREENS.md line 20).
+     */
+    private void applyLargeFontHeroErgonomics(Context context) {
+        float fontScale = context.getResources().getConfiguration().fontScale;
+        heroTitle.setMaxLines(heroTitleMaxLinesForFontScale(fontScale));
+        heroSubtitle.setMaxLines(heroSubtitleMaxLinesForFontScale(fontScale));
+        if (!isLargeFontScale(fontScale)) {
+            return;
+        }
+        heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20f);
+        heroSubtitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f);
+        heroTimerLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f);
+        heroWhen.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f);
+        heroStateText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20f);
+
+        float compactDigitSp = 28f;
+        countdownDays.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compactDigitSp);
+        countdownHours.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compactDigitSp);
+        countdownMinutes.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compactDigitSp);
+        countdownSeconds.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compactDigitSp);
+        if (heroCountdownRow instanceof ViewGroup) {
+            ViewGroup row = (ViewGroup) heroCountdownRow;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View child = row.getChildAt(i);
+                if (child instanceof TextView) {
+                    ((TextView) child).setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compactDigitSp);
+                }
+            }
+        }
+
+        // Tighten vertical margins between title, subtitle, timer label and scheduled time at >=1.5x
+        setTopMarginPx(heroTitle, dpToPx(context, 6));
+        setTopMarginPx(heroTimerLabel, dpToPx(context, 8));
+        setTopMarginPx(heroWhen, dpToPx(context, 6));
+    }
+
+    private static void setTopMarginPx(View view, int topPx) {
+        ViewGroup.LayoutParams lp = view.getLayoutParams();
+        if (lp instanceof ViewGroup.MarginLayoutParams) {
+            ((ViewGroup.MarginLayoutParams) lp).topMargin = topPx;
+            view.setLayoutParams(lp);
+        }
+    }
+
+    private static int dpToPx(Context context, int dp) {
+        return Math.round(dp * context.getResources().getDisplayMetrics().density);
+    }
+
+    public static boolean isLargeFontScale(float fontScale) {
+        return fontScale >= 1.5f;
+    }
+
+    public static int heroTitleMaxLinesForFontScale(float fontScale) {
+        return isLargeFontScale(fontScale) ? 1 : 3;
+    }
+
+    public static int heroSubtitleMaxLinesForFontScale(float fontScale) {
+        return isLargeFontScale(fontScale) ? 1 : 2;
+    }
+
+    /**
+     * Per API_CONTRACTS.md, explicitly labels bounded page coverage when the 20-item page is full.
+     */
+    public static boolean isPageCapExhausted(LaunchSnapshot snapshot) {
+        return snapshot != null && snapshot.getLaunches().size() >= Ll2Adapter.MAX_LAUNCHES;
+    }
+
+    private static String formatCoverageLabel(
+            Context context, LaunchSnapshot snapshot, int candidateCount) {
+        if (isPageCapExhausted(snapshot)) {
+            return context.getString(R.string.dashboard_coverage_cap, Ll2Adapter.MAX_LAUNCHES);
+        }
+        return String.format(
+                Locale.UK, "%d %s · UK time",
+                candidateCount, candidateCount == 1 ? "mission" : "missions");
+    }
+
+    private static String buildStateVisualKey(
+            RepositoryState state, LaunchSnapshot snapshot, DashboardEvaluation eval) {
+        return buildVisualKey(snapshot, eval) + "|"
+                + state.isNoCacheError() + "|"
+                + state.isOffline() + "|"
+                + state.isRefreshing() + "|"
+                + (state.getErrorMessage() != null ? state.getErrorMessage() : "");
+    }
+
     public static String buildVisualKey(LaunchSnapshot snapshot, DashboardEvaluation eval) {
-        String featuredId = eval.getFeatured() != null ? eval.getFeatured().getId() : "none";
-        String featuredStatus = eval.getFeatured() != null
-                ? eval.getFeatured().getStatus().name()
-                : "none";
+        Launch featured = eval.getFeatured();
+        String featuredId = featured != null ? featured.getId() : "none";
+        String featuredStatus = featured != null ? featured.getStatus().name() : "none";
+        long featuredNet = featured != null && featured.getNetUtc() != null
+                ? featured.getNetUtc() : -1L;
+        String featuredPrecision = featured != null ? featured.getPrecision().name() : "none";
         long fetchedAt = snapshot != null ? snapshot.getFetchedAtUtc() : 0L;
+        boolean partial = snapshot != null && snapshot.isPartial();
         String banner = snapshot != null && snapshot.getNoticeBanner() != null
                 ? snapshot.getNoticeBanner()
                 : "";
-        return fetchedAt + "|" + featuredId + "|" + featuredStatus + "|"
-                + eval.getDisplayCategory().name() + "|" + eval.isVeryStale() + "|"
-                + eval.getAllCandidates().size() + "|" + banner;
+        return fetchedAt + "|" + featuredId + "|" + featuredStatus + "|" + featuredNet + "|"
+                + featuredPrecision + "|" + eval.getDisplayCategory().name() + "|"
+                + eval.isClockBad() + "|" + eval.isStale() + "|" + eval.isVeryStale() + "|"
+                + partial + "|" + eval.getAllCandidates().size() + "|" + banner;
     }
 }

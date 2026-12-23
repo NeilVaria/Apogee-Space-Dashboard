@@ -13,7 +13,7 @@
 
     <dimen name="touch_min">48dp</dimen>
     <dimen name="topbar_height">64dp</dimen>
-    <dimen name="footer_height">46dp</dimen>
+    <dimen name="footer_height">48dp</dimen>
     <dimen name="row_min_height">56dp</dimen>
     <dimen name="settings_panel_width">420dp</dimen>
 

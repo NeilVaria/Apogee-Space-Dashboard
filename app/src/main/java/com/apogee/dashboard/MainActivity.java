@@ -90,6 +90,24 @@ public final class MainActivity extends Activity {
             if (router.getCurrentDestination() == Destination.DASHBOARD
                     && dashboardController != null) {
                 dashboardController.onTick(state, nowUtc);
+            } else if (router.getCurrentDestination() == Destination.MISSION_DETAIL
+                    && detailController != null) {
+                LaunchSnapshot snapshot = state.getSnapshot();
+                Launch liveRecord = snapshot != null
+                        ? snapshot.findById(router.getSelectedLaunchId())
+                        : null;
+                Launch toShow = liveRecord != null
+                        ? liveRecord
+                        : router.getLastKnownSelectedLaunch();
+                if (toShow != null) {
+                    DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
+                    detailController.onTick(
+                            toShow,
+                            liveRecord == null,
+                            router.getDetailChangeSummary(),
+                            eval,
+                            nowUtc);
+                }
             }
             scheduleNextSecondTick(nowUtc);
         }
@@ -127,6 +145,17 @@ public final class MainActivity extends Activity {
     };
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        Context appContext = newBase.getApplicationContext();
+        if (appContext instanceof ApogeeApplication) {
+            super.attachBaseContext(
+                    ((ApogeeApplication) appContext).getDiagnosticsBridge().wrapActivityContext(newBase));
+        } else {
+            super.attachBaseContext(newBase);
+        }
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ApogeeApplication app = (ApogeeApplication) getApplication();
@@ -159,7 +188,8 @@ public final class MainActivity extends Activity {
 
         renderActiveScreen(true);
         syncSettingsOverlay();
-        Log.i(TAG, "MainActivity created (sdk=" + android.os.Build.VERSION.SDK_INT + ")");
+        Log.i(TAG, "MainActivity created (sdk=" + android.os.Build.VERSION.SDK_INT
+                + ", fontScale=" + getResources().getConfiguration().fontScale + ")");
     }
 
     private void bindChromeViews() {
@@ -422,6 +452,9 @@ public final class MainActivity extends Activity {
         Destination destination = router.getCurrentDestination();
         if (destination == Destination.MISSION_DETAIL) {
             Launch liveRecord = snapshot != null ? snapshot.findById(router.getSelectedLaunchId()) : null;
+            if (liveRecord != null) {
+                router.syncLiveSelectedLaunch(liveRecord);
+            }
             Launch toShow = liveRecord != null ? liveRecord : router.getLastKnownSelectedLaunch();
             if (toShow == null) {
                 router.navigateBack();
@@ -436,7 +469,13 @@ public final class MainActivity extends Activity {
                         activeController = detailController;
                     }
                 }
-                detailController.bind(toShow, liveRecord == null, nowUtc);
+                DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
+                detailController.bind(
+                        toShow,
+                        liveRecord == null,
+                        router.getDetailChangeSummary(),
+                        eval,
+                        nowUtc);
                 syncApi33BackCallback();
                 return;
             }
@@ -452,8 +491,7 @@ public final class MainActivity extends Activity {
                 dashboardController.attach(contentContainer);
                 activeController = dashboardController;
             } else {
-                dashboardController.setInitialState(
-                        router.getSelectedLaunchId(), router.getDashboardScrollY());
+                dashboardController.updateHighlightedLaunch(router.getSelectedLaunchId());
             }
             dashboardController.renderFull(state, nowUtc);
             syncApi33BackCallback();

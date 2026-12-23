@@ -9,15 +9,18 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Minimal V1.0 top bar (future V1.1+ tabs attach to nav slot only when feature-flagged) -->
+        <!-- Minimal V1.0 top bar (expands cleanly at 200% font scale without clipping clock date) -->
         <LinearLayout
             android:id="@+id/top_bar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/topbar_height"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/topbar_height"
             android:orientation="horizontal"
             android:paddingLeft="@dimen/space_6"
-            android:paddingRight="@dimen/space_6">
+            android:paddingTop="@dimen/space_1"
+            android:paddingRight="@dimen/space_6"
+            android:paddingBottom="@dimen/space_1">
 
             <LinearLayout
                 android:id="@+id/brand_button"
@@ -111,11 +114,14 @@
         <LinearLayout
             android:id="@+id/footer_bar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/footer_height"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/footer_height"
             android:orientation="horizontal"
             android:paddingLeft="@dimen/space_6"
-            android:paddingRight="@dimen/space_6">
+            android:paddingTop="@dimen/space_1"
+            android:paddingRight="@dimen/space_6"
+            android:paddingBottom="@dimen/space_1">
 
             <View
                 android:id="@+id/footer_status_dot"
@@ -134,9 +140,13 @@
 
             <TextView
                 android:id="@+id/footer_updated"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/space_3"
+                android:layout_marginRight="@dimen/space_3"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:textColor="@color/apogee_text_secondary"
                 android:textSize="@dimen/text_secondary" />
 
@@ -144,7 +154,7 @@
                 android:id="@+id/footer_synthetic_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/space_3"
+                android:layout_marginRight="@dimen/space_3"
                 android:background="@drawable/bg_chip_debug"
                 android:paddingLeft="8dp"
                 android:paddingTop="2dp"
@@ -156,17 +166,12 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
             <Button
                 android:id="@+id/footer_refresh_button"
                 style="@style/ApogeeButtonOutline"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minHeight="36dp"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
                 android:paddingLeft="14dp"
                 android:paddingRight="14dp"
                 android:text="@string/refresh_action"

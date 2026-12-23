@@ -1,6 +1,9 @@
 package com.apogee.dashboard.debug;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.res.Configuration;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,11 +21,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Debug-only implementation of DiagnosticsBridge loaded via reflection in DEBUG builds only.
- * Defaults to live LaunchRepository; provides opt-in synthetic scenario preview and LL2 TLS probe.
+ * Defaults to live LaunchRepository; provides opt-in synthetic scenario preview,
+ * controlled T08 200% font-scale configuration override, and LL2 TLS probe.
  */
 public final class DebugDiagnosticsBridge implements DiagnosticsBridge {
     private SyntheticFixtureDataSource dataSource;
     private String lastProbeSummary;
+    private volatile float fontScaleOverride = 0f;
     private final AtomicBoolean probeInFlight = new AtomicBoolean(false);
 
     public DebugDiagnosticsBridge() {
@@ -39,6 +44,16 @@ public final class DebugDiagnosticsBridge implements DiagnosticsBridge {
             dataSource = new SyntheticFixtureDataSource(liveDataSource, clock);
         }
         return dataSource;
+    }
+
+    @Override
+    public Context wrapActivityContext(Context base) {
+        if (fontScaleOverride <= 0f) {
+            return base;
+        }
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.fontScale = fontScaleOverride;
+        return base.createConfigurationContext(config);
     }
 
     @Override
@@ -138,6 +153,48 @@ public final class DebugDiagnosticsBridge implements DiagnosticsBridge {
             });
             container.addView(button);
         }
+
+        // Debug-only controlled T08 200% font-scale toggle (never compiled into release builds)
+        final boolean scaled200 = fontScaleOverride >= 1.99f;
+        Button fontButton = new Button(context);
+        fontButton.setText(scaled200
+                ? "T08 Font scale: 200% (Tap for 100%)"
+                : "T08 Font scale: 100% (Tap for 200%)");
+        fontButton.setAllCaps(false);
+        fontButton.setTextSize(13f);
+        fontButton.setMinHeight(context.getResources().getDimensionPixelSize(R.dimen.touch_min));
+        fontButton.setBackgroundResource(scaled200
+                ? R.drawable.bg_button_accent
+                : R.drawable.bg_button_outline);
+        fontButton.setTextColor(getColorCompat(context,
+                scaled200 ? R.color.apogee_accent : R.color.apogee_text_primary));
+        LinearLayout.LayoutParams fontLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        fontLp.bottomMargin = gapPx;
+        fontButton.setLayoutParams(fontLp);
+        fontButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                fontScaleOverride = scaled200 ? 0f : 2.0f;
+                Activity activity = findActivity(v.getContext());
+                if (activity != null) {
+                    activity.recreate();
+                }
+            }
+        });
+        container.addView(fontButton);
+    }
+
+    private static Activity findActivity(Context context) {
+        Context current = context;
+        while (current instanceof ContextWrapper) {
+            if (current instanceof Activity) {
+                return (Activity) current;
+            }
+            current = ((ContextWrapper) current).getBaseContext();
+        }
+        return null;
     }
 
     @SuppressWarnings("deprecation")

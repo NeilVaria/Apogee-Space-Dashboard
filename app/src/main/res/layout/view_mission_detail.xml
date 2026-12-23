@@ -21,6 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/back_button_desc"
+            android:minHeight="@dimen/touch_min"
             android:minWidth="104dp"
             android:text="@string/back_button_label" />
 
@@ -72,6 +73,22 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <!-- Shown if status, NET, or precision changed on a live refresh while detail open -->
+    <TextView
+        android:id="@+id/detail_change_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
+        android:background="@drawable/bg_banner_warn"
+        android:paddingLeft="@dimen/space_4"
+        android:paddingTop="@dimen/space_2"
+        android:paddingRight="@dimen/space_4"
+        android:paddingBottom="@dimen/space_2"
+        android:textColor="@color/apogee_accent"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -85,7 +102,7 @@
             android:baselineAligned="false"
             android:orientation="horizontal">
 
-            <!-- Left column: Timing & precision -->
+            <!-- Left column: Timing, precision, window & source update -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -100,6 +117,21 @@
                     android:layout_height="wrap_content"
                     android:text="@string/detail_section_timing"
                     android:textColor="@color/apogee_accent" />
+
+                <TextView
+                    android:id="@+id/detail_timing_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:background="@drawable/bg_banner_warn"
+                    android:paddingLeft="@dimen/space_3"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingRight="@dimen/space_3"
+                    android:paddingBottom="@dimen/space_2"
+                    android:textColor="@color/apogee_warning"
+                    android:textSize="@dimen/text_secondary"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -166,6 +198,22 @@
                     android:layout_marginTop="2dp"
                     android:textColor="@color/apogee_text_primary"
                     android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:text="@string/detail_label_source_updated"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="@dimen/text_secondary" />
+
+                <TextView
+                    android:id="@+id/detail_source_updated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="@dimen/text_secondary" />
             </LinearLayout>
 
             <View
@@ -187,6 +235,41 @@
                     android:layout_height="wrap_content"
                     android:text="@string/detail_section_overview"
                     android:textColor="@color/apogee_accent" />
+
+                <!-- Complete unellipsized launch name always accessible inside scrollable content -->
+                <TextView
+                    android:id="@+id/detail_full_launch_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/detail_mission_name_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/detail_label_mission"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="@dimen/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/detail_mission_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/detail_description"
@@ -297,6 +380,14 @@
                             android:textSize="@dimen/text_body" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:text="@string/detail_attribution"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

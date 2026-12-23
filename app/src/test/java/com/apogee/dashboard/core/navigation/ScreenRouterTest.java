@@ -77,4 +77,36 @@ public final class ScreenRouterTest {
         org.junit.Assert.assertNull(router.getSelectedLaunchId());
         org.junit.Assert.assertNull(router.getLastKnownSelectedLaunch());
     }
+
+    @Test
+    public void syncLiveSelectedLaunchReportsStatusAndNetChangesAndRetainsNewestVersion() {
+        ScreenRouter router = new ScreenRouter();
+        Launch initial = new Launch(
+                "m-55", "Starlink Group 15", "SpaceX", "Falcon 9", "SLC-40", "Florida",
+                null, null, null, 1_798_042_800_000L, null, null, null,
+                LaunchPrecision.EXACT, LaunchStatus.SCHEDULED, "Go for Launch");
+
+        router.setDashboardScrollY(220);
+        router.openMissionDetail(initial);
+        org.junit.Assert.assertNull(router.getDetailChangeSummary());
+
+        // Live refresh shifts NET by +2h and places mission on HOLD
+        Launch updated = new Launch(
+                "m-55", "Starlink Group 15", "SpaceX", "Falcon 9", "SLC-40", "Florida",
+                null, null, null, 1_798_050_000_000L, null, null, null,
+                LaunchPrecision.EXACT, LaunchStatus.HOLD, "Launch on Hold");
+        router.syncLiveSelectedLaunch(updated);
+
+        assertSame(updated, router.getLastKnownSelectedLaunch());
+        String summary = router.getDetailChangeSummary();
+        assertTrue("Expected status + time change summary, got: " + summary,
+                summary != null && summary.contains("On Hold") && summary.contains("scheduled time changed"));
+
+        // Navigating back clears transient change banner while preserving scroll & selection
+        assertTrue(router.navigateBack());
+        assertEquals(Destination.DASHBOARD, router.getCurrentDestination());
+        org.junit.Assert.assertNull(router.getDetailChangeSummary());
+        assertEquals(220, router.getDashboardScrollY());
+        assertEquals("m-55", router.getSelectedLaunchId());
+    }
 }

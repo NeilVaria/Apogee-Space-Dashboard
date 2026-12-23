@@ -129,6 +129,96 @@ public final class TimeFormatter {
         }
     }
 
+    public static String formatClockTimeUtc(long utcMillis) {
+        return format(utcMillis, "HH:mm", ZONE_UTC);
+    }
+
+    public static String formatShortDateUtc(long utcMillis) {
+        return format(utcMillis, "EEE dd MMM", ZONE_UTC);
+    }
+
+    public static String formatShortDateTimeUtc(long utcMillis) {
+        return format(utcMillis, "EEE dd MMM · HH:mm", ZONE_UTC) + " UTC";
+    }
+
+    public static String formatAgeHuman(long ageMinutes) {
+        long clamped = Math.max(0L, ageMinutes);
+        if (clamped < 60L) {
+            return clamped + "m";
+        }
+        long hours = clamped / 60L;
+        long remMin = clamped % 60L;
+        if (hours < 24L) {
+            return remMin > 0L ? (hours + "h " + remMin + "m") : (hours + "h");
+        }
+        long days = hours / 24L;
+        long remHours = hours % 24L;
+        return remHours > 0L ? (days + "d " + remHours + "h") : (days + "d");
+    }
+
+    /**
+     * Formats an exact, ordered launch window honestly without UTC date ambiguity (B06-02):
+     * instantaneous windows are labeled explicitly; UTC calendar dates are always included
+     * whenever the UTC date differs from the UK date (e.g. near midnight during BST) or spans days.
+     * Non-exact or invalid/missing windows return null.
+     */
+    public static String formatLaunchWindow(Launch launch) {
+        if (launch == null || !launch.hasValidWindow() || launch.getPrecision() != LaunchPrecision.EXACT) {
+            return null;
+        }
+        long start = launch.getWindowStartUtc();
+        long end = launch.getWindowEndUtc();
+        String ukStartDate = formatShortDateUk(start);
+        String ukEndDate = formatShortDateUk(end);
+        String utcStartDate = formatShortDateUtc(start);
+        String utcEndDate = formatShortDateUtc(end);
+
+        if (start == end) {
+            if (ukStartDate.equals(utcStartDate)) {
+                return formatClockTimeUk(start) + " UK (instantaneous · "
+                        + formatClockTimeUtc(start) + " UTC)";
+            }
+            return formatLocalDateTimeUk(start) + " (instantaneous · "
+                    + formatShortDateTimeUtc(start) + ")";
+        }
+
+        if (ukStartDate.equals(ukEndDate)) {
+            if (ukStartDate.equals(utcStartDate) && ukEndDate.equals(utcEndDate)) {
+                return formatClockTimeUk(start) + " – " + formatClockTimeUk(end) + " UK ("
+                        + formatClockTimeUtc(start) + " – " + formatClockTimeUtc(end) + " UTC)";
+            }
+            if (utcStartDate.equals(utcEndDate)) {
+                return ukStartDate + " · " + formatClockTimeUk(start) + " – "
+                        + formatClockTimeUk(end) + " UK (" + utcStartDate + " · "
+                        + formatClockTimeUtc(start) + " – " + formatClockTimeUtc(end) + " UTC)";
+            }
+            return ukStartDate + " · " + formatClockTimeUk(start) + " – "
+                    + formatClockTimeUk(end) + " UK (" + formatShortDateTimeUtc(start)
+                    + " – " + formatShortDateTimeUtc(end) + ")";
+        }
+
+        return formatLocalDateTimeUk(start) + " – " + formatLocalDateTimeUk(end)
+                + "\n(" + formatShortDateTimeUtc(start) + " – " + formatShortDateTimeUtc(end) + ")";
+    }
+
+    /**
+     * Formats upstream sourceUpdatedUtc without ever substituting local fetch time.
+     * Includes the explicit UTC calendar date whenever UTC and UK dates differ (e.g. during BST).
+     */
+    public static String formatSourceUpdated(Long sourceUpdatedUtc) {
+        if (sourceUpdatedUtc == null) {
+            return null;
+        }
+        String ukDate = formatShortDateUk(sourceUpdatedUtc);
+        String utcDate = formatShortDateUtc(sourceUpdatedUtc);
+        if (ukDate.equals(utcDate)) {
+            return formatLocalDateTimeUk(sourceUpdatedUtc)
+                    + " (" + formatClockTimeUtc(sourceUpdatedUtc) + " UTC)";
+        }
+        return formatLocalDateTimeUk(sourceUpdatedUtc)
+                + " (" + formatShortDateTimeUtc(sourceUpdatedUtc) + ")";
+    }
+
     public static String formatRowSecondaryDate(Launch launch, long nowUtc) {
         if (launch == null) {
             return "";

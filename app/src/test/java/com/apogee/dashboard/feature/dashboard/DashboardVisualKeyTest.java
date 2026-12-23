@@ -109,4 +109,70 @@ public final class DashboardVisualKeyTest {
                 DashboardController.buildVisualKey(snapshot, t1),
                 DashboardController.buildVisualKey(snapshot, t2));
     }
+
+    @Test
+    public void visualKeyInvalidatesAtCountdownZeroPassedNetBoundaryWithoutInferringOutcome() {
+        long fetchedAt = 1_798_000_000_000L;
+        long netUtc = fetchedAt + 60_000L;
+        Launch launch = new Launch(
+                "m-zero", "Zero Transition", "SpaceX", "Falcon 9", "SLC-40", "Florida",
+                null, null, null, netUtc, null, null, null,
+                LaunchPrecision.EXACT, LaunchStatus.SCHEDULED, "Go");
+        LaunchSnapshot snapshot = new LaunchSnapshot(
+                LaunchSnapshot.SCHEMA_VERSION_1, fetchedAt, "LL2", false, false, false,
+                null, null, Collections.singletonList(launch));
+
+        DashboardEvaluation oneSecBefore = LaunchSelector.evaluate(snapshot, netUtc - 1_000L);
+        DashboardEvaluation atZero = LaunchSelector.evaluate(snapshot, netUtc);
+
+        assertEquals(DisplayCategory.COUNTDOWN, oneSecBefore.getDisplayCategory());
+        assertEquals(Long.valueOf(1L), oneSecBefore.getCountdownSeconds());
+        assertEquals(DisplayCategory.AWAITING_UPDATE, atZero.getDisplayCategory());
+        org.junit.Assert.assertNull(atZero.getCountdownSeconds());
+        assertNotEquals(
+                DashboardController.buildVisualKey(snapshot, oneSecBefore),
+                DashboardController.buildVisualKey(snapshot, atZero));
+    }
+
+    @Test
+    public void detectsPageCapCoverageAt20LaunchesAndInvalidatesOnPartialFlag() {
+        long fetchedAt = 1_798_000_000_000L;
+        java.util.List<Launch> launches = new java.util.ArrayList<>();
+        for (int i = 0; i < 19; i++) {
+            launches.add(new Launch(
+                    "id-" + i, "Mission " + i, "SpaceX", "Falcon 9", null, null, null, null, null,
+                    fetchedAt + (i + 1) * 3_600_000L, null, null, null,
+                    LaunchPrecision.EXACT, LaunchStatus.SCHEDULED, null));
+        }
+        LaunchSnapshot snap19 = new LaunchSnapshot(
+                1, fetchedAt, "LL2", false, false, false, null, null, launches);
+        assertFalse(DashboardController.isPageCapExhausted(snap19));
+
+        launches.add(new Launch(
+                "id-19", "Mission 19", "SpaceX", "Falcon 9", null, null, null, null, null,
+                fetchedAt + 20 * 3_600_000L, null, null, null,
+                LaunchPrecision.EXACT, LaunchStatus.SCHEDULED, null));
+        LaunchSnapshot snap20 = new LaunchSnapshot(
+                1, fetchedAt, "LL2", false, false, false, null, null, launches);
+        LaunchSnapshot snap20Partial = new LaunchSnapshot(
+                1, fetchedAt, "LL2", true, false, false, null, null, launches);
+
+        assertTrue(DashboardController.isPageCapExhausted(snap20));
+        assertNotEquals(
+                DashboardController.buildVisualKey(snap20, LaunchSelector.evaluate(snap20, fetchedAt + 1_000L)),
+                DashboardController.buildVisualKey(snap20Partial, LaunchSelector.evaluate(snap20Partial, fetchedAt + 1_000L)));
+    }
+
+    @Test
+    public void adaptsHeroTitleAndSubtitleLineCapsForLargeFontAccessibility() {
+        assertFalse(DashboardController.isLargeFontScale(1.0f));
+        assertFalse(DashboardController.isLargeFontScale(1.3f));
+        assertEquals(3, DashboardController.heroTitleMaxLinesForFontScale(1.0f));
+        assertEquals(2, DashboardController.heroSubtitleMaxLinesForFontScale(1.0f));
+
+        assertTrue(DashboardController.isLargeFontScale(1.5f));
+        assertTrue(DashboardController.isLargeFontScale(2.0f));
+        assertEquals(1, DashboardController.heroTitleMaxLinesForFontScale(2.0f));
+        assertEquals(1, DashboardController.heroSubtitleMaxLinesForFontScale(2.0f));
+    }
 }

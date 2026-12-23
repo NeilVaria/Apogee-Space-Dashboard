@@ -1,5 +1,6 @@
 package com.apogee.dashboard.core.diagnostics;
 
+import android.content.Context;
 import android.view.ViewGroup;
 import com.apogee.dashboard.core.domain.Clock;
 import com.apogee.dashboard.core.domain.LaunchDataSource;
@@ -14,6 +15,8 @@ public interface DiagnosticsBridge {
     boolean isEnabled();
 
     LaunchDataSource wrapDataSource(LaunchDataSource liveDataSource, Clock clock);
+
+    Context wrapActivityContext(Context base);
 
     void attachSettingsDiagnostics(
             ViewGroup debugSlot,
@@ -34,6 +37,11 @@ public interface DiagnosticsBridge {
         @Override
         public LaunchDataSource wrapDataSource(LaunchDataSource liveDataSource, Clock clock) {
             return liveDataSource;
+        }
+
+        @Override
+        public Context wrapActivityContext(Context base) {
+            return base;
         }
 
         @Override
