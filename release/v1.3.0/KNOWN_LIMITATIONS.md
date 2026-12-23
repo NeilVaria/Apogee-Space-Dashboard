@@ -17,15 +17,15 @@
 
 ## 3. Appliance & Provisioning Boundaries
 
-- **Manual relaunch after reboot (`B12` gated by `ADR-003`):** Automatic startup on boot and launcher replacement remain intentionally disabled behind `ADR-003` and separate owner provisioning approval. Unlock and tap **APOGEE** in Fire Launcher after a tablet restart.
+- **Conventional standalone application (owner decision, 23 Dec 2026):** Product owner Neil explicitly decided to retain APOGEE as a conventional standalone Android application. `B12` automatic startup on boot, launcher replacement, kiosk provisioning, and further Fire OS modifications are intentionally excluded. After a tablet restart, unlock and tap **APOGEE** in Fire Launcher.
 - **Fixed UK primary timezone:** Primary schedule times and automatic night scheduling use `Europe/London` (automatic GMT/BST), with UTC references in Mission Detail.
 
-## 4. Physical Measurement Methodology & Residual Disclosures
+## 4. Physical Measurement Methodology & Owner-Accepted Residual Disclosures
 
 - **Frame rendering duration (`dumpsys gfxinfo`) vs touch-to-visible latency:** Hardware GPU frame profiling (`debug.hwui.profile=true`) on the Fire 7 measured per-action maximum `Draw + Prepare + Process + Execute` frame rendering durations across 20 navigation interactions (`min 12.80 ms`, `median 16.425 ms`, nearest-rank `p95 40.34 ms`, `max 54.61 ms` vs `≤ 300 ms` budget). These measure post-dispatch UI/GPU frame rendering durations, **not** synchronized touch-digitizer-to-visible-frame latency (which requires external optical capture or instrumented input-to-commit tracing).
 - **Sampled memory (`dumpsys meminfo` PSS) vs continuous peak allocation:** Memory measurements during the 50-cycle navigation test (11 periodic samples every 5 cycles on `PID 25716`: start `24.06 MiB`, highest sampled `34.56 MiB`, cycle 50 `34.44 MiB`) and the 120.2-minute signed `v1.3.0` reliability soak (9 periodic samples every 15 minutes on `PID 1159`: start `24.37 MiB`, highest sampled `33.35 MiB`, `T+120m` `29.73 MiB`) represent periodic point-in-time kernel `TOTAL PSS` snapshots rather than continuous sub-second allocation traces.
-- **Residual acceptance disclosures for owner approval:**
+- **Residual limitations accepted by product owner (Neil, 23 Dec 2026):**
   1. Synchronized end-to-end touch-to-visible latency (as distinct from `dumpsys gfxinfo` frame rendering durations) and continuous sub-second memory tracing (as distinct from periodic `dumpsys meminfo` PSS snapshots) remain unmeasured on this 2015 API 22 device.
   2. `NASA APOD` (`APOD`/`APOD_IMAGE`) remains disabled due to confirmed upstream NASA `HTTP 503` outages on 23 Dec 2026; re-activation requires a future successful metadata + eligible image capture and explicit owner approval.
   3. Standalone non-launch Starship events, unverified nonempty payload arrays, pending/failed/no-attempt recovery outcomes, complete-stack height bars, and comparable LEO conditions remain conservatively withheld until upstream schema evidence is obtained.
-  4. `B12` automatic startup on boot remains intentionally excluded behind `ADR-003` and separate provisioning approval.
+  4. APOGEE is intentionally retained as a conventional standalone app without `B12` automatic startup, launcher replacement, kiosk provisioning, or further Fire OS modifications.
