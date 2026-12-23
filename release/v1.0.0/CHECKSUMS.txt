@@ -1,0 +1,35 @@
+APOGEE v1.0.0 — Release Artifact Identity & Checksums
+=====================================================
+
+Artifact file:      apogee-v1.0.0-signed.apk (stored locally alongside this folder; gitignored)
+Package ID:         com.apogee.dashboard
+Version:            1.0.0 (versionCode 1)
+Min / Target SDK:   minSdk 22 (Android 5.1.1 / Fire OS 5.3.6.4) / targetSdk 37
+File size:          104,169 bytes (101.7 KiB)
+SHA-256 (APK):      A1D92CC7EA244130E1CD89A08D0B7113D95676177BC6A3EC5150D674357705A4
+
+Signing verification (apksigner verify --verbose --print-certs):
+  v1 (JAR signing — required for API 22): true
+  v2 (APK Signature Scheme v2):           true
+  v3 (APK Signature Scheme v3):           true
+  Key algorithm / size:                   RSA 2048-bit
+  Certificate SHA-256 (public):           9c59d31c514003d3da533d69f8e8b46c16c54f40ffcc6e10ed2f45adb3dc31a1
+  Public key SHA-256:                     6fea5f5e9da91a2f09553a675ecd5a59f4b21cbe8cdfc3d88bf664a3dfba8f74
+  Debuggable flag:                        false (non-debuggable release build)
+  Runtime dependencies:                   None (zero Google Play Services, zero third-party runtime JARs)
+
+Source baseline:    3ef4115 (B07 Rev 2) + B08/B09 v1.0.0 release metadata & documentation
+Release tag:        v1.0.0 (annotated Git tag on final v1.0.0 release commit; APK never rebuilt or re-signed)
+Unsigned input:     app/build/outputs/apk/release/app-release-unsigned.apk
+  Unsigned size:    95,874 bytes
+  Unsigned SHA-256: E304230754A907BA32FD1DA209401DF21E9682315AC6231F4EF027D7C4E3206C
+
+Offline backup requirement (owner-managed, outside Git & AI context):
+  Archive `apogee-v1.0.0-signed.apk`, this `CHECKSUMS.txt`, the private release keystore
+  (`apogee-release.jks`), and separate offline records of the key alias and passphrases.
+  Losing the private keystore prevents in-place signed updates (`adb install -r`) for
+  `com.apogee.dashboard`.
+
+Verification commands (Windows PowerShell):
+  Get-FileHash release\v1.0.0\apogee-v1.0.0-signed.apk -Algorithm SHA256
+  & "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --verbose --print-certs release\v1.0.0\apogee-v1.0.0-signed.apk
