@@ -31,15 +31,12 @@ public class FactStoreTest {
         assertThrows(IllegalArgumentException.class,()->FactBatch.validate(new Evidence("x","provider",3,4L)));
     }
 
-    @Test public void closedSourcesNeverReadCachedData() {
-        FactStore facts = new FactStore(null,null);
-        assertTrue(facts.mission(ID).sections.isEmpty());
-        assertTrue(facts.milestones(10).events.isEmpty());
-        assertTrue(facts.fleet(10).directory("",true).isEmpty());
+    @Test public void unavailableInputsCannotDispatch() {
         RocketCatalogue rockets = new RocketCatalogue(null);
-        assertTrue(rockets.search("").isEmpty());
-        assertNull(rockets.detail("a"));
-        assertNull(rockets.compare("a","b"));
+        assertEquals("Catalogue refresh disabled",rockets.fetch(0,null,()->true));
+        assertNull(rockets.compare("a","a"));
+        HistoryStore history = new HistoryStore(null,null,null);
+        assertEquals("History refresh disabled",history.fetch(1,()->true));
     }
 
     @Test public void rejectDuplicatesBeforeOpeningDatabase() {

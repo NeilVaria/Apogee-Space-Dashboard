@@ -34,9 +34,10 @@ public class LaunchDetailStoreTest {
 
     @Test public void closedSourcesNeverTouchStorageOrTransport() throws Exception {
         LaunchDetailStore store = new LaunchDetailStore(null,null,null);
-        for (Source section : Source.values())
+        for (Source section : java.util.EnumSet.complementOf(
+                java.util.EnumSet.of(Source.DETAIL,Source.WEBCAST,Source.TIMELINE)))
             assertEquals("Detail refresh disabled",store.refresh("a",null,null,section));
-        assertEquals(0,store.read("00000000-0000-0000-0000-000000000000",null).fetched);
+        assertEquals(0,store.read("00000000-0000-0000-0000-000000000000",Source.APOD).fetched);
     }
 
     @Test public void rejectMismatchedOrMalformedAndIgnoreUnpermitted() throws Exception {

@@ -74,9 +74,25 @@
         style="@style/ApogeeButtonOutline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxLines="1"
+        android:layout_marginBottom="@dimen/space_2"
         android:ellipsize="end"
-        android:text="@string/saved_missions" />
+        android:maxLines="1"
+        android:text="@string/saved_missions"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/dashboard_overview_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_2"
+        android:background="@drawable/bg_panel"
+        android:paddingLeft="@dimen/space_3"
+        android:paddingTop="@dimen/space_2"
+        android:paddingRight="@dimen/space_3"
+        android:paddingBottom="@dimen/space_2"
+        android:textColor="@color/apogee_text_secondary"
+        android:textSize="@dimen/text_secondary"
+        android:visibility="gone" />
 
     <!-- Loading state -->
     <LinearLayout

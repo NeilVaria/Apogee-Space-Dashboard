@@ -56,12 +56,80 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Sub-tabs & inline Favourite / Pin / Reminder actions -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_2"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/detail_tab_mission"
+                style="@style/ApogeeSubTab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/detail_tab_mission" />
+
+            <Button
+                android:id="@+id/detail_tab_vehicle"
+                style="@style/ApogeeSubTab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_2"
+                android:text="@string/detail_tab_vehicle" />
+
+            <Button
+                android:id="@+id/detail_tab_updates"
+                style="@style/ApogeeSubTab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_2"
+                android:text="@string/detail_tab_updates" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="28dp"
+                android:layout_marginLeft="@dimen/space_3"
+                android:layout_marginRight="@dimen/space_3"
+                android:background="@color/apogee_divider" />
+
+            <Button
+                android:id="@+id/detail_action_favourite"
+                style="@style/ApogeeSubTab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/action_favourite_add" />
+
+            <Button
+                android:id="@+id/detail_action_pin"
+                style="@style/ApogeeSubTab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_2"
+                android:text="@string/action_pin_add" />
+
+            <Button
+                android:id="@+id/detail_action_reminder"
+                style="@style/ApogeeSubTab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_2"
+                android:text="@string/action_reminder_add" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
     <!-- Shown if launch vanished from feed while detail open -->
     <TextView
         android:id="@+id/detail_missing_banner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_3"
+        android:layout_marginTop="@dimen/space_2"
         android:background="@drawable/bg_banner_warn"
         android:paddingLeft="@dimen/space_4"
         android:paddingTop="@dimen/space_2"
@@ -78,7 +146,7 @@
         android:id="@+id/detail_change_banner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_3"
+        android:layout_marginTop="@dimen/space_2"
         android:background="@drawable/bg_banner_warn"
         android:paddingLeft="@dimen/space_4"
         android:paddingTop="@dimen/space_2"
@@ -90,215 +158,289 @@
         android:visibility="gone" />
 
     <ScrollView
+        android:id="@+id/detail_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_3"
+        android:layout_marginTop="@dimen/space_2"
         android:layout_weight="1"
         android:fadeScrollbars="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <!-- Left column: Timing, precision, window & source update -->
+            <!-- TAB 1: Mission (Timing + Overview + Official Webcast/QR) -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/detail_panel_mission"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.95"
-                android:background="@drawable/bg_panel"
-                android:orientation="vertical"
-                android:padding="@dimen/space_5">
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                <TextView
-                    style="@style/ApogeeTextEyebrow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/detail_section_timing"
-                    android:textColor="@color/apogee_accent" />
-
-                <TextView
-                    android:id="@+id/detail_timing_note"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:background="@drawable/bg_banner_warn"
-                    android:paddingLeft="@dimen/space_3"
-                    android:paddingTop="@dimen/space_2"
-                    android:paddingRight="@dimen/space_3"
-                    android:paddingBottom="@dimen/space_2"
-                    android:textColor="@color/apogee_warning"
-                    android:textSize="@dimen/text_secondary"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="@string/detail_label_local_time"
-                    android:textColor="@color/apogee_text_secondary"
-                    android:textSize="@dimen/text_secondary" />
-
-                <TextView
-                    android:id="@+id/detail_local_time"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@color/apogee_text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="@string/detail_label_utc_time"
-                    android:textColor="@color/apogee_text_secondary"
-                    android:textSize="@dimen/text_secondary" />
-
-                <TextView
-                    android:id="@+id/detail_utc_time"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="monospace"
-                    android:textColor="@color/apogee_text_primary"
-                    android:textSize="@dimen/text_body" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="@string/detail_label_precision"
-                    android:textColor="@color/apogee_text_secondary"
-                    android:textSize="@dimen/text_secondary" />
-
-                <TextView
-                    android:id="@+id/detail_precision"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@color/apogee_text_primary"
-                    android:textSize="@dimen/text_body" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="@string/detail_label_window"
-                    android:textColor="@color/apogee_text_secondary"
-                    android:textSize="@dimen/text_secondary" />
-
-                <TextView
-                    android:id="@+id/detail_window"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@color/apogee_text_primary"
-                    android:textSize="@dimen/text_body" />
-                <TextView
-                    android:id="@+id/window_countdown"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/apogee_accent"
-                    android:textSize="@dimen/text_body" />
-                <Button
-                    android:id="@+id/mission_actions"
-                    style="@style/ApogeeButtonOutline"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/mission_actions" />
-
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="@string/detail_label_source_updated"
-                    android:textColor="@color/apogee_text_secondary"
-                    android:textSize="@dimen/text_secondary" />
-
-                <TextView
-                    android:id="@+id/detail_source_updated"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@color/apogee_text_secondary"
-                    android:textSize="@dimen/text_secondary" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="@dimen/space_4"
-                android:layout_height="match_parent" />
-
-            <!-- Right column: Mission overview + Vehicle & site -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.15"
-                android:background="@drawable/bg_panel"
-                android:orientation="vertical"
-                android:padding="@dimen/space_5">
-
-                <TextView
-                    style="@style/ApogeeTextEyebrow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/detail_section_overview"
-                    android:textColor="@color/apogee_accent" />
-
-                <!-- Complete unellipsized launch name always accessible inside scrollable content -->
-                <TextView
-                    android:id="@+id/detail_full_launch_name"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:textColor="@color/apogee_text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
+                <!-- Left column: Timing, precision, window & source update -->
                 <LinearLayout
-                    android:id="@+id/detail_mission_name_group"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
+                    android:layout_weight="0.95"
+                    android:background="@drawable/bg_panel"
                     android:orientation="vertical"
-                    android:visibility="gone">
+                    android:padding="@dimen/space_4">
+
+                    <TextView
+                        style="@style/ApogeeTextEyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/detail_section_timing"
+                        android:textColor="@color/apogee_accent" />
+
+                    <TextView
+                        android:id="@+id/detail_timing_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:background="@drawable/bg_banner_warn"
+                        android:paddingLeft="@dimen/space_3"
+                        android:paddingTop="@dimen/space_2"
+                        android:paddingRight="@dimen/space_3"
+                        android:paddingBottom="@dimen/space_2"
+                        android:textColor="@color/apogee_warning"
+                        android:textSize="@dimen/text_secondary"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/detail_label_mission"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/detail_label_local_time"
                         android:textColor="@color/apogee_text_secondary"
                         android:textSize="@dimen/text_secondary" />
 
                     <TextView
-                        android:id="@+id/detail_mission_name"
+                        android:id="@+id/detail_local_time"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:textColor="@color/apogee_text_primary"
-                        android:textSize="16sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/detail_label_utc_time"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="@dimen/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/detail_utc_time"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/detail_label_precision"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="@dimen/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/detail_precision"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/detail_label_window"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="@dimen/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/detail_window"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/window_countdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/apogee_accent"
+                        android:textSize="@dimen/text_body"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/detail_label_source_updated"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="@dimen/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/detail_source_updated"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="@dimen/text_body" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/detail_description"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:lineSpacingMultiplier="1.25"
-                    android:textColor="@color/apogee_text_primary"
-                    android:textSize="@dimen/text_body" />
-
                 <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:layout_marginBottom="@dimen/space_4"
-                    android:background="@color/apogee_divider" />
+                    android:layout_width="@dimen/space_4"
+                    android:layout_height="1dp" />
+
+                <!-- Right column: Full launch name, overview, official webcast & QR -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.15"
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_4">
+
+                    <TextView
+                        style="@style/ApogeeTextEyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/detail_section_overview"
+                        android:textColor="@color/apogee_accent" />
+
+                    <TextView
+                        android:id="@+id/detail_full_launch_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/detail_mission_name_group"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/detail_label_mission"
+                            android:textColor="@color/apogee_text_secondary"
+                            android:textSize="@dimen/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/detail_mission_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="@color/apogee_text_primary"
+                            android:textSize="@dimen/text_body"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/detail_description"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/apogee_text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:layout_marginBottom="@dimen/space_3"
+                        android:background="@color/apogee_divider" />
+
+                    <!-- Official Webcast & Offline QR -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/ApogeeTextEyebrow"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/detail_section_webcast"
+                            android:textColor="@color/apogee_accent" />
+
+                        <Button
+                            android:id="@+id/detail_webcast_refresh"
+                            style="@style/ApogeeSubTab"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/webcast_refresh_action" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/detail_webcast_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:text="@string/webcast_unavailable"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="@dimen/text_secondary" />
+
+                    <Button
+                        android:id="@+id/detail_webcast_open"
+                        style="@style/ApogeeButtonAccent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:id="@+id/detail_webcast_qr"
+                        android:layout_width="180dp"
+                        android:layout_height="180dp"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:contentDescription="@string/detail_section_webcast"
+                        android:scaleType="fitCenter"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/detail_attribution"
+                        android:textColor="@color/apogee_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- TAB 2: Vehicle & Payload (Core specs + mounted Codex FactPanels.mission) -->
+            <LinearLayout
+                android:id="@+id/detail_panel_vehicle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_panel"
+                android:orientation="vertical"
+                android:padding="@dimen/space_4"
+                android:visibility="gone">
 
                 <TextView
                     style="@style/ApogeeTextEyebrow"
@@ -394,13 +536,112 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:layout_marginBottom="@dimen/space_3"
+                    android:background="@color/apogee_divider" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:text="@string/detail_attribution"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/ApogeeTextEyebrow"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/detail_section_intelligence"
+                        android:textColor="@color/apogee_accent" />
+
+                    <Button
+                        android:id="@+id/detail_vehicle_refresh"
+                        style="@style/ApogeeSubTab"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/detail_vehicle_refresh_action" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/detail_vehicle_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
                     android:textColor="@color/apogee_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_secondary"
+                    android:visibility="gone" />
+
+                <FrameLayout
+                    android:id="@+id/detail_facts_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2" />
+            </LinearLayout>
+
+            <!-- TAB 3: Updates & Observed Postponement History -->
+            <LinearLayout
+                android:id="@+id/detail_panel_updates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_panel"
+                android:orientation="vertical"
+                android:padding="@dimen/space_4"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/ApogeeTextEyebrow"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/detail_section_updates"
+                        android:textColor="@color/apogee_accent" />
+
+                    <Button
+                        android:id="@+id/detail_updates_refresh"
+                        style="@style/ApogeeSubTab"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/updates_refresh_action" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/detail_updates_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="@dimen/text_secondary" />
+
+                <TextView
+                    android:id="@+id/detail_observed_changes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="@dimen/text_body" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:layout_marginBottom="@dimen/space_3"
+                    android:background="@color/apogee_divider" />
+
+                <LinearLayout
+                    android:id="@+id/detail_updates_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

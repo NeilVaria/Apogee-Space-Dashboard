@@ -153,23 +153,7 @@ public final class MissionAlerts extends BroadcastReceiver {
                 && p.getStringSet("ids",Collections.emptySet()).contains(id);
     }
 
-    @android.annotation.SuppressLint("MissingPermission")
     private static void notifyUser(Context c, Launch l, long fetched, boolean stale) {
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(
-                android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)) return;
-        Notification.Builder builder;
-        if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Launch reminders",
-                    NotificationManager.IMPORTANCE_DEFAULT));
-            builder = new Notification.Builder(c, CHANNEL);
-        } else {
-            builder = new Notification.Builder(c);
-        }
-        String text = "Last checked " + TimeFormatter.formatClockTimeUk(fetched)
-                + (stale ? " UK · schedule may have changed" : " UK · check APOGEE for current status");
-        nm.notify(l.getId(), 1, builder.setSmallIcon(R.drawable.ic_launcher_apogee)
-                .setContentTitle("Scheduled reminder · " + l.getName()).setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).build());
+        com.apogee.dashboard.core.platform.NotificationPresenter.showLaunchReminder(c, l, fetched, stale);
     }
 }

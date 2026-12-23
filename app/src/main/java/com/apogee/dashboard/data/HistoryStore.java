@@ -75,17 +75,22 @@ public final class HistoryStore {
         return new Result(load(),query,limit);
     }
 
+    static int firstMissingPage(long[] checks,long now) {
+        int next = 0;
+        while (next<checks.length && SecondaryCache.recent(now,checks[next])) next++;
+        return next+1;
+    }
+
     /** UI uses pages 1..10. Return 11 when all ten are fresh. */
     public int nextPage() {
         if (!FeatureFlags.permits(Source.HISTORY)) return 1;
         SQLiteDatabase db = open();
         db.execSQL("CREATE TABLE IF NOT EXISTS history_page(page INTEGER PRIMARY KEY, fetched INTEGER)");
-        int next = 0;
-        long now = System.currentTimeMillis();
-        try (Cursor c = db.rawQuery("SELECT page,fetched FROM history_page ORDER BY page",null)) {
-            while (c.moveToNext() && c.getInt(0)==next && SecondaryCache.recent(now,c.getLong(1))) next++;
+        long[] checks = new long[10];
+        try (Cursor c = db.rawQuery("SELECT page,fetched FROM history_page WHERE page BETWEEN 0 AND 9",null)) {
+            while (c.moveToNext()) checks[c.getInt(0)] = c.getLong(1);
         }
-        return next+1;
+        return firstMissingPage(checks,System.currentTimeMillis());
     }
 
     public String fetch(int number,Screen screen) {

@@ -5,12 +5,14 @@ import com.apogee.dashboard.core.domain.Launch;
 import com.apogee.dashboard.core.domain.LaunchStatus;
 
 /**
- * Pure-Java navigation state holder retaining selection, latest known mission details,
- * factual live-refresh change summaries (R06, T09), Launch Focus auto-entry/suppression (R10, T16),
- * and dashboard scroll offset across transitions and Activity recreation.
+ * Pure-Java navigation state holder managing the five-section v1.2 navigation
+ * (Home/Dashboard, Launches, SpaceX, Explore, Track), Mission Detail with originating
+ * return section, Launch Focus auto-entry/suppression (R10, T16), factual live-refresh
+ * change summaries (R06, T09), and dashboard scroll offset across transitions and recreation.
  */
 public final class ScreenRouter {
     private Destination currentDestination = Destination.DASHBOARD;
+    private Destination returnDestination = Destination.DASHBOARD;
     private String selectedLaunchId;
     private Launch baselineSelectedLaunch;
     private Launch lastKnownSelectedLaunch;
@@ -22,6 +24,23 @@ public final class ScreenRouter {
 
     public Destination getCurrentDestination() {
         return currentDestination;
+    }
+
+    public Destination getReturnDestination() {
+        return returnDestination;
+    }
+
+    /**
+     * Returns which of the five top-level tabs should display the active indicator.
+     */
+    public Destination getHighlightedSection() {
+        if (currentDestination.isTopLevelSection()) {
+            return currentDestination;
+        }
+        if (currentDestination == Destination.MISSION_DETAIL && returnDestination.isTopLevelSection()) {
+            return returnDestination;
+        }
+        return Destination.DASHBOARD;
     }
 
     public String getSelectedLaunchId() {
@@ -64,9 +83,26 @@ public final class ScreenRouter {
         return launchId != null && launchId.equals(suppressedFocusLaunchId);
     }
 
+    public void selectSection(Destination section) {
+        if (section == null || !section.isTopLevelSection()) {
+            return;
+        }
+        if (currentDestination == Destination.LAUNCH_FOCUS && activeFocusLaunchId != null) {
+            suppressedFocusLaunchId = activeFocusLaunchId;
+        }
+        this.settingsOpen = false;
+        this.currentDestination = section;
+        this.returnDestination = section;
+    }
+
     public void openMissionDetail(Launch launch) {
         if (launch == null) {
             return;
+        }
+        if (currentDestination.isTopLevelSection()) {
+            this.returnDestination = currentDestination;
+        } else if (currentDestination == Destination.LAUNCH_FOCUS) {
+            this.returnDestination = Destination.DASHBOARD;
         }
         this.selectedLaunchId = launch.getId();
         this.baselineSelectedLaunch = launch;
@@ -115,23 +151,16 @@ public final class ScreenRouter {
         }
     }
 
-    /**
-     * Evaluates automatic Launch Focus transitions without modifying dashboard scroll offset.
-     */
     public boolean syncFocusEligibility(DashboardEvaluation eval) {
         return syncFocusEligibility(eval, -1);
     }
 
     /**
      * Evaluates automatic Launch Focus transitions (R10, T16, B07-01):
-     * - Never auto-navigates away when the user is viewing Mission Detail or Settings.
+     * - Never auto-navigates away when the user is viewing Mission Detail, Settings, or
+     *   another top-level section (Launches, SpaceX, Explore, Track).
      * - Clears prior launch suppression when a different featured launch takes over.
-     * - Immediately exits Launch Focus back to Dashboard if focus eligibility is lost
-     *   (hold, stale, clock warning, passed NET, or empty).
-     * - Enters Launch Focus from Dashboard when focus-eligible and not suppressed for this launch,
-     *   capturing currentDashboardScrollY (when >= 0) so returning to Dashboard restores position.
-     *
-     * @return true if the active destination changed.
+     * - Immediately exits Launch Focus back to Dashboard if focus eligibility is lost.
      */
     public boolean syncFocusEligibility(DashboardEvaluation eval, int currentDashboardScrollY) {
         Launch featured = eval != null ? eval.getFeatured() : null;
@@ -153,7 +182,9 @@ public final class ScreenRouter {
             return false;
         }
 
-        if (currentDestination == Destination.MISSION_DETAIL || settingsOpen) {
+        if (settingsOpen
+                || currentDestination == Destination.MISSION_DETAIL
+                || (currentDestination.isTopLevelSection() && currentDestination != Destination.DASHBOARD)) {
             return false;
         }
 
@@ -162,38 +193,69 @@ public final class ScreenRouter {
             return false;
         }
 
-        if (currentDestination == Destination.DASHBOARD) {
-            if (featuredId.equals(suppressedFocusLaunchId)) {
-                return false;
-            }
-            if (currentDashboardScrollY >= 0) {
-                setDashboardScrollY(currentDashboardScrollY);
-            }
-            activeFocusLaunchId = featuredId;
-            currentDestination = Destination.LAUNCH_FOCUS;
+        if (featuredId.equals(suppressedFocusLaunchId)) {
+            return false;
+        }
+
+        if (currentDashboardScrollY >= 0) {
+            setDashboardScrollY(currentDashboardScrollY);
+        }
+        activeFocusLaunchId = featuredId;
+        currentDestination = Destination.LAUNCH_FOCUS;
+        return true;
+    }
+
+    public void syncLiveSelectedLaunch(Launch liveLaunch) {
+        if (liveLaunch == null || selectedLaunchId == null || !selectedLaunchId.equals(liveLaunch.getId())) {
+            return;
+        }
+        if (baselineSelectedLaunch == null) {
+            baselineSelectedLaunch = liveLaunch;
+            lastKnownSelectedLaunch = liveLaunch;
+            return;
+        }
+        lastKnownSelectedLaunch = liveLaunch;
+        String summary = describeChange(baselineSelectedLaunch, liveLaunch);
+        if (summary != null) {
+            detailChangeSummary = summary;
+        }
+    }
+
+    public boolean navigateBack() {
+        if (settingsOpen) {
+            settingsOpen = false;
+            return true;
+        }
+        if (currentDestination == Destination.MISSION_DETAIL) {
+            currentDestination = returnDestination.isTopLevelSection()
+                    ? returnDestination
+                    : Destination.DASHBOARD;
+            detailChangeSummary = null;
+            return true;
+        }
+        if (currentDestination == Destination.LAUNCH_FOCUS) {
+            dismissLaunchFocus();
+            return true;
+        }
+        if (currentDestination != Destination.DASHBOARD) {
+            currentDestination = Destination.DASHBOARD;
+            returnDestination = Destination.DASHBOARD;
             return true;
         }
         return false;
     }
 
-    /**
-     * Synchronizes a refreshed live record while Mission Detail is open (R06, T09).
-     * Retains the newest known version in case a subsequent refresh drops the launch,
-     * and produces a factual change summary if status, NET, or precision changed since open.
-     */
-    public void syncLiveSelectedLaunch(Launch liveRecord) {
-        if (liveRecord == null) {
-            return;
-        }
-        if (selectedLaunchId == null || !selectedLaunchId.equals(liveRecord.getId())) {
-            return;
-        }
-        if (baselineSelectedLaunch == null) {
-            baselineSelectedLaunch = liveRecord;
-        } else {
-            detailChangeSummary = describeChange(baselineSelectedLaunch, liveRecord);
-        }
-        lastKnownSelectedLaunch = liveRecord;
+    public void resetToDashboard() {
+        this.currentDestination = Destination.DASHBOARD;
+        this.returnDestination = Destination.DASHBOARD;
+        this.settingsOpen = false;
+        this.selectedLaunchId = null;
+        this.baselineSelectedLaunch = null;
+        this.lastKnownSelectedLaunch = null;
+        this.detailChangeSummary = null;
+        this.dashboardScrollY = 0;
+        this.suppressedFocusLaunchId = null;
+        this.activeFocusLaunchId = null;
     }
 
     public void restoreSelection(
@@ -201,7 +263,14 @@ public final class ScreenRouter {
             String launchId,
             int scrollY,
             boolean settingsOpen) {
-        restoreSelection(destination, launchId, scrollY, settingsOpen, null, null);
+        restoreSelection(
+                destination,
+                Destination.DASHBOARD,
+                launchId,
+                scrollY,
+                settingsOpen,
+                null,
+                null);
     }
 
     public void restoreSelection(
@@ -211,7 +280,28 @@ public final class ScreenRouter {
             boolean settingsOpen,
             String suppressedFocusLaunchId,
             String activeFocusLaunchId) {
+        restoreSelection(
+                destination,
+                Destination.DASHBOARD,
+                launchId,
+                scrollY,
+                settingsOpen,
+                suppressedFocusLaunchId,
+                activeFocusLaunchId);
+    }
+
+    public void restoreSelection(
+            Destination destination,
+            Destination returnDestination,
+            String launchId,
+            int scrollY,
+            boolean settingsOpen,
+            String suppressedFocusLaunchId,
+            String activeFocusLaunchId) {
         this.currentDestination = destination != null ? destination : Destination.DASHBOARD;
+        this.returnDestination = (returnDestination != null && returnDestination.isTopLevelSection())
+                ? returnDestination
+                : Destination.DASHBOARD;
         this.selectedLaunchId = launchId;
         this.dashboardScrollY = Math.max(0, scrollY);
         this.settingsOpen = settingsOpen;
@@ -219,78 +309,33 @@ public final class ScreenRouter {
         this.activeFocusLaunchId = activeFocusLaunchId;
     }
 
-    /**
-     * Resets transient navigation state on explicit app exit so reopening APOGEE in a warm
-     * process starts cleanly on the dashboard with Settings closed.
-     */
-    public void resetToDashboard() {
-        this.currentDestination = Destination.DASHBOARD;
-        this.selectedLaunchId = null;
-        this.baselineSelectedLaunch = null;
-        this.lastKnownSelectedLaunch = null;
-        this.detailChangeSummary = null;
-        this.dashboardScrollY = 0;
-        this.settingsOpen = false;
-        this.suppressedFocusLaunchId = null;
-        this.activeFocusLaunchId = null;
-    }
-
-    /**
-     * Handles back navigation cleanly: closes settings overlay first, then returns from detail
-     * or Launch Focus (respecting suppression) back to dashboard.
-     *
-     * @return true if navigation was consumed inside APOGEE; false if Activity should handle back normally.
-     */
-    public boolean navigateBack() {
-        if (settingsOpen) {
-            settingsOpen = false;
-            return true;
-        }
-        if (currentDestination == Destination.MISSION_DETAIL) {
-            currentDestination = Destination.DASHBOARD;
-            detailChangeSummary = null;
-            return true;
-        }
-        if (currentDestination == Destination.LAUNCH_FOCUS) {
-            dismissLaunchFocus();
-            return true;
-        }
-        return false;
-    }
-
-    public static String describeChange(Launch baseline, Launch updated) {
-        if (baseline == null || updated == null) {
-            return null;
-        }
-        boolean statusChanged = baseline.getStatus() != updated.getStatus();
-        boolean netChanged = !nullableEquals(baseline.getNetUtc(), updated.getNetUtc());
-        boolean precisionChanged = baseline.getPrecision() != updated.getPrecision();
-
-        if (!statusChanged && !netChanged && !precisionChanged) {
+    private static String describeChange(Launch before, Launch after) {
+        boolean netChanged = !equalsNullable(before.getNetUtc(), after.getNetUtc());
+        boolean statusChanged = before.getStatus() != after.getStatus();
+        boolean precisionChanged = before.getPrecision() != after.getPrecision();
+        if (!netChanged && !statusChanged && !precisionChanged) {
             return null;
         }
         StringBuilder sb = new StringBuilder();
         if (statusChanged) {
-            sb.append("status changed to ").append(readableStatus(updated.getStatus()));
+            sb.append("Status changed to ").append(formatStatus(after.getStatus()));
         }
         if (netChanged) {
             if (sb.length() > 0) {
-                sb.append(" and ");
+                sb.append(" · ");
             }
             sb.append("scheduled time changed");
-        } else if (precisionChanged) {
+        }
+        if (precisionChanged) {
             if (sb.length() > 0) {
-                sb.append(" and ");
+                sb.append(" · ");
             }
-            sb.append("timing precision changed");
+            sb.append("precision updated");
         }
         return sb.toString();
     }
 
-    private static String readableStatus(LaunchStatus status) {
-        if (status == null) {
-            return "Unconfirmed";
-        }
+    private static String formatStatus(LaunchStatus status) {
         switch (status) {
             case SCHEDULED:
                 return "Scheduled";
@@ -299,24 +344,23 @@ public final class ScreenRouter {
             case HOLD:
                 return "On Hold";
             case IN_FLIGHT:
-                return "In Flight";
-            case SUCCESS:
-                return "Completed (Success)";
-            case FAILURE:
-                return "Completed (Failure)";
-            case PARTIAL_FAILURE:
-                return "Partial Failure";
-            case CANCELLED:
-                return "Cancelled";
+                return "In flight";
             case SCRUBBED:
                 return "Scrubbed";
-            case UNKNOWN:
+            case SUCCESS:
+                return "Success";
+            case FAILURE:
+                return "Failure";
+            case PARTIAL_FAILURE:
+                return "Partial failure";
+            case CANCELLED:
+                return "Cancelled";
             default:
                 return "Unconfirmed";
         }
     }
 
-    private static boolean nullableEquals(Long a, Long b) {
+    private static boolean equalsNullable(Long a, Long b) {
         return a == null ? b == null : a.equals(b);
     }
 }

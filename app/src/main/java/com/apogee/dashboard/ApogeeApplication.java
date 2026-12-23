@@ -63,7 +63,7 @@ public final class ApogeeApplication extends Application {
     public void onCreate() {
         super.onCreate();
         clock = new SystemClock();
-        featureFlags = FeatureFlags.v10CoreDefaults();
+        featureFlags = FeatureFlags.releaseDefaults();
         executors = new AppExecutors();
         displayPreferences = new DisplayPreferences(this);
         diagnosticsBridge = DiagnosticsLoader.load();

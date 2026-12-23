@@ -39,7 +39,12 @@ public class ProviderProjectionTest {
         assertThrows(UnsupportedOperationException.class,hits.rows::clear);
         assertTrue(new HistoryStore.Result(page.getLaunches(),"",0).rows.isEmpty());
         HistoryStore store = new HistoryStore(null,null,null);
-        assertEquals(1,store.nextPage());
+        assertEquals(1,HistoryStore.firstMissingPage(new long[10],100));
+        assertEquals(2,HistoryStore.firstMissingPage(new long[]{99,101,99},100));
+        assertEquals(3,HistoryStore.firstMissingPage(new long[]{99,99,0},100));
+        long[] full = new long[10];
+        java.util.Arrays.fill(full,99);
+        assertEquals(11,HistoryStore.firstMissingPage(full,100));
         assertEquals("History refresh disabled",store.fetch(1,()->true));
     }
 

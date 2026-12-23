@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/space_6"
+    android:paddingTop="@dimen/space_3"
+    android:paddingRight="@dimen/space_6"
+    android:paddingBottom="@dimen/space_3">
+
+    <!-- Header & Sub-tabs -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/space_4"
+            android:text="@string/explore_title"
+            android:textColor="@color/apogee_text_primary"
+            android:textSize="@dimen/text_heading"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/explore_tab_today"
+                    style="@style/ApogeeSubTab"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/explore_tab_today" />
+
+                <Button
+                    android:id="@+id/explore_tab_news"
+                    style="@style/ApogeeSubTab"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_2"
+                    android:text="@string/explore_tab_news" />
+
+                <Button
+                    android:id="@+id/explore_tab_apod"
+                    style="@style/ApogeeSubTab"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_2"
+                    android:text="@string/explore_tab_apod" />
+
+                <Button
+                    android:id="@+id/explore_tab_rockets"
+                    style="@style/ApogeeSubTab"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_2"
+                    android:text="@string/explore_tab_rockets" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <Button
+            android:id="@+id/explore_action_button"
+            style="@style/ApogeeSubTab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/space_2"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Rocket search controls (Rockets sub-tab only) -->
+    <LinearLayout
+        android:id="@+id/explore_rocket_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_2"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/explore_rocket_query"
+            style="@style/ApogeeEditInput"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/explore_rocket_search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/explore_rocket_search_button"
+            style="@style/ApogeeSubTab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/space_2"
+            android:text="@string/search_history" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/explore_status_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_2"
+        android:textColor="@color/apogee_text_secondary"
+        android:textSize="@dimen/text_secondary"
+        android:visibility="gone" />
+
+    <!-- Scrollable content container -->
+    <ScrollView
+        android:id="@+id/explore_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_2"
+        android:layout_weight="1"
+        android:background="@drawable/bg_panel"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4">
+
+            <ImageView
+                android:id="@+id/explore_apod_image"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginBottom="@dimen/space_3"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/explore_tab_apod"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/explore_content_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

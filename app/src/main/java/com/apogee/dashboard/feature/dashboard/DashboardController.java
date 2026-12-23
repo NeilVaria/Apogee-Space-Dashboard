@@ -41,6 +41,8 @@ public final class DashboardController implements ScreenController {
     private final Callbacks callbacks;
 
     private View rootView;
+    private Button pinnedMissionButton;
+    private TextView overviewBox;
     private View bannerView;
     private TextView bannerText;
     private Button bannerAction;
@@ -147,6 +149,8 @@ public final class DashboardController implements ScreenController {
         container.addView(rootView);
 
         bannerView = rootView.findViewById(R.id.dashboard_banner);
+        pinnedMissionButton = rootView.findViewById(R.id.pinned_mission);
+        overviewBox = rootView.findViewById(R.id.dashboard_overview_box);
         bannerText = rootView.findViewById(R.id.dashboard_banner_text);
         bannerAction = rootView.findViewById(R.id.dashboard_banner_action);
         countLabel = rootView.findViewById(R.id.dashboard_count_label);
@@ -194,12 +198,31 @@ public final class DashboardController implements ScreenController {
         lastVisualKey = null;
     }
 
+    /**
+     * Binds the optional pinned-mission bar encapsulated inside DashboardController (P2-04).
+     */
+    public void bindPinnedMission(
+            boolean show, String label, View.OnClickListener clickListener) {
+        if (pinnedMissionButton == null) {
+            return;
+        }
+        pinnedMissionButton.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            pinnedMissionButton.setText(label);
+            pinnedMissionButton.setOnClickListener(clickListener);
+        } else {
+            pinnedMissionButton.setOnClickListener(null);
+        }
+    }
+
     @Override
     public void detach() {
         if (upcomingScroll != null) {
             pendingScrollY = upcomingScroll.getScrollY();
         }
         rootView = null;
+        pinnedMissionButton = null;
+        overviewBox = null;
         upcomingScroll = null;
         upcomingListContainer = null;
         lastVisualKey = null;
@@ -315,13 +338,13 @@ public final class DashboardController implements ScreenController {
         final Launch featured = eval.getFeatured();
         bindHeroCard(context, featured, eval, nowUtc);
         bindUpcomingList(context, schedulePage ? eval.getAllCandidates() : eval.getUpcomingFollowing(), nowUtc);
-        if (overview) {
-            TextView summary = new TextView(context);
-            summary.setText(com.apogee.dashboard.core.domain.Schedule.overview(snapshot, nowUtc));
-            summary.setTextColor(UiColorHelper.getColor(context, R.color.apogee_accent));
-            int pad = dpToPx(context, 12);
-            summary.setPadding(pad, pad, pad, pad);
-            upcomingListContainer.addView(summary, 0);
+        if (overviewBox != null) {
+            if (overview) {
+                overviewBox.setText(com.apogee.dashboard.core.domain.Schedule.overview(snapshot, nowUtc));
+                overviewBox.setVisibility(View.VISIBLE);
+            } else {
+                overviewBox.setVisibility(View.GONE);
+            }
         }
 
         if (targetScrollY > 0 && upcomingScroll != null) {

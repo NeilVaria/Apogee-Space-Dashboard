@@ -7,7 +7,13 @@ import org.junit.Test;
 
 public class FeatureFlagsTest {
     @Test public void unverifiedExpansionHostsCannotSpend() {
-        for (FeatureFlags.Source s : FeatureFlags.Source.values()) assertFalse(FeatureFlags.permits(s));
+        Set<FeatureFlags.Source> approved = EnumSet.of(HISTORY,WEBCAST,TIMELINE,DETAIL,
+                CONFIGURATION,LAUNCHER,STARSHIP,CATALOGUE,CELESTRAK,NEWS);
+        for (FeatureFlags.Source s : FeatureFlags.Source.values()) {
+            assertEquals(s.name(),approved.contains(s),FeatureFlags.permits(s));
+            assertFalse(FeatureFlags.permits(s,true,true,true,Collections.emptySet()));
+        }
+        assertTrue(FeatureFlags.releaseDefaults().isExpandedNavigationEnabled());
         assertFalse(FeatureFlags.permits(null));
         assertFalse(FeatureFlags.permits(CATALOGUE,true,true,true,EnumSet.of(CATALOGUE)));
         assertTrue(FeatureFlags.permits(CATALOGUE,true,true,true,EnumSet.of(CATALOGUE,CONFIGURATION)));

@@ -1,14 +1,14 @@
 package com.apogee.dashboard.core.flags;
 
-/**
- * Minimal release feature-flag boundary. All post-MVP V1.1-V1.3 expansion flags
- * remain disabled in B02/B02A so unfinished destinations never appear prematurely.
- */
+/** Version 1.3.0. Each source also needs explicit approval in the allowlist. */
 public final class FeatureFlags {
     // Reviewed branch switches. Enable a host only after TLS and usage checks on the target.
     public enum Source { HISTORY, WEBCAST, TIMELINE, DETAIL, CONFIGURATION, LAUNCHER, STARSHIP, CATALOGUE, CELESTRAK, APOD, APOD_IMAGE, NEWS }
-    private static final boolean V11 = false, V12 = false, V13 = false;
-    private static final java.util.Set<Source> VERIFIED = java.util.EnumSet.noneOf(Source.class);
+    private static final boolean V11 = true, V12 = true, V13 = true;
+    private static final java.util.Set<Source> VERIFIED = java.util.Collections.unmodifiableSet(
+            java.util.EnumSet.of(Source.HISTORY,Source.WEBCAST,Source.TIMELINE,Source.DETAIL,
+                    Source.CONFIGURATION,Source.LAUNCHER,Source.STARSHIP,Source.CATALOGUE,
+                    Source.CELESTRAK,Source.NEWS)); // STARSHIP is limited to program-linked launch rows.
 
     public static boolean permits(Source source) {
         return permits(source,V11,V12,V13,VERIFIED);
@@ -30,6 +30,10 @@ public final class FeatureFlags {
 
     private FeatureFlags(boolean expandedNavigationEnabled) {
         this.expandedNavigationEnabled = expandedNavigationEnabled;
+    }
+
+    public static FeatureFlags releaseDefaults() {
+        return new FeatureFlags(V11);
     }
 
     public static FeatureFlags v10CoreDefaults() {

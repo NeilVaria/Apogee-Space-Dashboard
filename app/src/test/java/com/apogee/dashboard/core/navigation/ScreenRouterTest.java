@@ -250,4 +250,43 @@ public final class ScreenRouterTest {
         assertEquals(Destination.DASHBOARD, router.getCurrentDestination());
         assertEquals(410, router.getDashboardScrollY());
     }
+
+    @Test
+    public void fiveSectionNavigationReturnsFromDetailAndBlocksFocusInterruption() {
+        ScreenRouter router = new ScreenRouter();
+        long nowUtc = 1_798_040_000_000L;
+        Launch soon = new Launch(
+                "m-nav-5", "Starlink 15-21", "SpaceX", "Falcon 9", "SLC-40", "Florida",
+                null, null, null, nowUtc + 15L * 60_000L, null, null, null,
+                LaunchPrecision.EXACT, LaunchStatus.SCHEDULED, "Go for Launch");
+        com.apogee.dashboard.core.domain.LaunchSnapshot snap =
+                new com.apogee.dashboard.core.domain.LaunchSnapshot(
+                        1, nowUtc - 60_000L, "LL2", false, false, false, null, null,
+                        java.util.Collections.singletonList(soon));
+        com.apogee.dashboard.core.domain.DashboardEvaluation focusEligible =
+                com.apogee.dashboard.core.domain.LaunchSelector.evaluate(snap, nowUtc);
+
+        // Selecting Launches, SpaceX, Explore, or Track must never be hijacked by Launch Focus
+        for (Destination section : new Destination[]{
+                Destination.LAUNCHES, Destination.SPACEX, Destination.EXPLORE, Destination.TRACK}) {
+            router.selectSection(section);
+            assertEquals(section, router.getCurrentDestination());
+            assertEquals(section, router.getHighlightedSection());
+            assertFalse(router.syncFocusEligibility(focusEligible, -1));
+            assertEquals(section, router.getCurrentDestination());
+        }
+
+        // Opening Mission Detail from SpaceX returns to SpaceX on Back, then Back goes to Home
+        router.selectSection(Destination.SPACEX);
+        router.openMissionDetail(soon);
+        assertEquals(Destination.MISSION_DETAIL, router.getCurrentDestination());
+        assertEquals(Destination.SPACEX, router.getReturnDestination());
+        assertEquals(Destination.SPACEX, router.getHighlightedSection());
+
+        assertTrue(router.navigateBack());
+        assertEquals(Destination.SPACEX, router.getCurrentDestination());
+        assertTrue(router.navigateBack());
+        assertEquals(Destination.DASHBOARD, router.getCurrentDestination());
+        assertFalse(router.navigateBack());
+    }
 }

@@ -1,3 +1,23 @@
+# APOGEE 1.3.0 · integrated candidate for Gemini
+
+**PASS for integrated release preparation.** Use the single integration/expansion-v1 candidate commit containing this record. Base 1305f2a, corrected backend aa2dbcf replayed at 5aa2be8, native UI from 7eab4d8. No separate re-import of either branch. Version code 2, package com.apogee.dashboard, API 22 minimum. The signed 1.0.0 fallback and signing identity remain unchanged. Historical status and gate descriptions below refer to previous checkpoints.
+
+## Focused review and activation
+
+- UI-01 through UI-04 passed source review. Preference actions use a separate generation, Settings consumes Back first, Track handles storage failures, and same-ID facts survive a rebind with a dedicated vehicle refresh. The notification intent has a per-launch URI. API 23/26/33 guards remain in place.
+- UI-05 needed an integration-only follow-up authorized by Neil. ScreenRead invalidates queued work and permits a cache-only reload on resume after interrupted Track, Detail or Explore reads. History cancels queued dispatch on pause or navigation and uses its existing cache render on resume. Do not replay user edits or network requests on resume. A request already dispatched may finish and update its cache.
+- LL2 HISTORY, WEBCAST, TIMELINE, DETAIL, CONFIGURATION, LAUNCHER, launch-backed STARSHIP and CATALOGUE enabled from the two rounds of [device probes](EXPANSION_TLS_AND_SCHEMA_REPORT.md). Detailed history and catalogue use bounded pages. No independent event fetch. One persisted LL2 budget, maximum 12 attempts per rolling hour with four reserved for upcoming, minimum five-minute spacing and persisted 429 handling. HTTPS only, no redirects, 8/12/25 second deadlines and 2 MiB response limit.
+- CELESTRAK and NEWS enabled for manual refresh only, with separate persistent host limits of six hours plus jitter and one hour respectively. APOD and APOD_IMAGE remain disabled after two upstream 503 responses and no verified image. Standalone events lack program attribution. Nonempty payloads, unverified landing outcomes, stack height and equivalent LEO comparison conditions remain unknown. B12 provisioning remains off.
+
+## Verification and limits
+
+- 148 JVM tests passed on debug and the same 148 against release classes via direct JUnitCore. Gradle exposes no testReleaseUnitTest task here. Replaced the old disabled-history assumption with deterministic page checks. Both assemblies and lints passed, zero errors and 12 warnings per variant. 18 Python tests and 12 fixture scenarios passed. Replayed ten saved provider responses offline, including both APOD error cases. No live requests in integration tests.
+- Unsigned release APK 258726 bytes, SHA-256 4945968088855ff2b2c21b9895867907af3303cc6f4726daf63c112e4985df77. Verified manifest version, permissions and non-debuggable packaging. No fixture/probe markers, test runner, GMS, native libraries, legacy dialogs or key files detected. Signing will change the artifact hash.
+- Physical evidence is from 05bad90 before the final fixes and activation. Eleven memory dumps across 50 cycles on PID 25716 showed 24.06 MiB initially, 34.56 MiB highest sampled and 34.44 MiB at cycle 50. No continuous peak claim. The 20 gfxinfo captures show per-action maximum rendering durations with median 16.425 ms, nearest-rank p95 40.34 ms and maximum 54.61 ms. No touch-to-visible timing can be inferred. These measurements supersede any claim that both expanded performance gates are closed.
+- Gemini should use the integrated commit for the authorized signed-device session. Check pause during refresh, cached recovery and the live allowlist within budget. Record synchronized interaction timing and sampled PSS alongside the planned release reliability soak. This candidate was neither signed nor installed by Codex. No further MVP testing requested.
+
+---
+
 # Living project status
 
 Updated: 23 Dec 2026 — **APOGEE `v1.0.0` Christmas MVP RELEASED** (`C00–C05` & `C07` PASS; `C06` PASS WITH TWO OWNER-ACCEPTED EVIDENCE EXCEPTIONS). Final `v1.0.0` commit, annotated tag `v1.0.0`, and push authorized by Neil; Phase 2 expansion UI & appliance work proceeding in isolated worktree `D:/Projects/APOGEE-UI` (`feature/expansion-ui`).

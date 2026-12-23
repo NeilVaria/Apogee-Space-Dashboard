@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/space_6"
+    android:paddingTop="@dimen/space_3"
+    android:paddingRight="@dimen/space_6"
+    android:paddingBottom="@dimen/space_3">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/track_title"
+            android:textColor="@color/apogee_text_primary"
+            android:textSize="@dimen/text_heading"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/track_caveat"
+            android:textColor="@color/apogee_accent"
+            android:textSize="@dimen/text_secondary" />
+    </LinearLayout>
+
+    <!-- Two-column 1024x600 landscape layout: Left 58% map, Right 42% flyovers & observer -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_2"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- Left column: 2D Equirectangular ISS map & position -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.35"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/space_3">
+
+            <FrameLayout
+                android:id="@+id/track_map_host"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/track_position_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:fontFamily="monospace"
+                android:text="@string/track_position_loading"
+                android:textColor="@color/apogee_text_primary"
+                android:textSize="@dimen/text_secondary" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/map_source"
+                android:textColor="@color/apogee_text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="@dimen/space_3"
+            android:layout_height="match_parent" />
+
+        <!-- Right column: Flyovers + coarse observer site + refresh -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_panel"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_3">
+
+                <TextView
+                    style="@style/ApogeeTextEyebrow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/track_flyovers_heading" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/track_flyovers_caveat"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/track_passes_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="@dimen/text_secondary" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:layout_marginBottom="@dimen/space_3"
+                    android:background="@color/apogee_divider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/track_lat_input"
+                        style="@style/ApogeeEditInput"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/track_lat_hint"
+                        android:inputType="numberDecimal|numberSigned" />
+
+                    <View
+                        android:layout_width="@dimen/space_2"
+                        android:layout_height="1dp" />
+
+                    <EditText
+                        android:id="@+id/track_lon_input"
+                        style="@style/ApogeeEditInput"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/track_lon_hint"
+                        android:inputType="numberDecimal|numberSigned" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/track_save_site_button"
+                        style="@style/ApogeeSubTab"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/save_site" />
+
+                    <View
+                        android:layout_width="@dimen/space_2"
+                        android:layout_height="1dp" />
+
+                    <Button
+                        android:id="@+id/track_refresh_button"
+                        style="@style/ApogeeSubTab"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/refresh_orbit" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/track_status_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:textColor="@color/apogee_accent"
+                    android:textSize="@dimen/text_secondary" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</LinearLayout>

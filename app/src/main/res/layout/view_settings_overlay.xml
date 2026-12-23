@@ -8,14 +8,13 @@
     android:focusable="true">
 
     <ScrollView
-        android:id="@+id/settings_sheet"
         android:layout_width="@dimen/settings_panel_width"
         android:layout_height="match_parent"
         android:layout_gravity="end"
         android:background="@color/apogee_surface"
         android:clickable="true"
-        android:fadeScrollbars="false"
-        android:focusable="true">
+        android:focusable="true"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,6 +22,7 @@
             android:orientation="vertical"
             android:padding="@dimen/space_5">
 
+            <!-- Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
                     android:layout_weight="1"
                     android:text="@string/settings_title"
                     android:textColor="@color/apogee_text_primary"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_heading"
                     android:textStyle="bold" />
 
                 <Button
@@ -57,119 +57,14 @@
                 android:layout_marginBottom="@dimen/space_3"
                 android:background="@color/apogee_divider" />
 
-            <Button
-                android:id="@+id/filter_provider"
-                style="@style/ApogeeButtonOutline"
+            <!-- Primary V1.0 Appliance Controls (always visible above the fold on 1024x600) -->
+            <TextView
+                style="@style/ApogeeTextEyebrow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/filter_rocket"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/filter_country"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/widget_order"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/show_overview"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/reset_filters"
-                android:text="@string/reset_filters"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/filter_spacex"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/night_auto"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/night_start"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/night_end"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/rotation"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
-            <Button
-                android:id="@+id/rotation_pause"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_2" />
+                android:layout_marginBottom="@dimen/space_2"
+                android:text="@string/settings_section_appliance" />
 
-    <Button
-        android:id="@+id/saved_missions"
-        style="@style/ApogeeButtonOutline"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="@string/saved_missions" />
-
-            <Button
-                android:id="@+id/history"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/history" />
-            <Button
-                android:id="@+id/explore"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/explore" />
-            <Button
-                android:id="@+id/track"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/track" />
             <!-- Keep screen awake -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -256,48 +151,13 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Time zone (live GMT/BST indicator) -->
+            <!-- Fullscreen & Safe Exit controls (visible above fold) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_3"
+                android:baselineAligned="false"
                 android:gravity="center_vertical"
-                android:minHeight="48dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:paddingRight="@dimen/space_2"
-                    android:text="@string/settings_timezone"
-                    android:textColor="@color/apogee_text_primary"
-                    android:textSize="@dimen/text_body" />
-
-                <TextView
-                    android:id="@+id/settings_timezone_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_timezone_value"
-                    android:textColor="@color/apogee_accent"
-                    android:textSize="@dimen/text_body"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Manual refresh using shared repository request budget (S04) -->
-            <Button
-                android:id="@+id/settings_refresh_button"
-                style="@style/ApogeeButtonOutline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/settings_refresh_now" />
-
-            <!-- Fullscreen & exit recovery -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
                 android:orientation="horizontal">
 
                 <Button
@@ -306,6 +166,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingLeft="8dp"
+                    android:paddingTop="10dp"
+                    android:paddingRight="8dp"
+                    android:paddingBottom="10dp"
                     android:text="@string/settings_exit_fullscreen" />
 
                 <View
@@ -314,31 +180,61 @@
 
                 <Button
                     android:id="@+id/settings_exit_app_button"
-                    style="@style/ApogeeButtonOutline"
+                    style="@style/ApogeeButtonAccent"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/settings_exit_app"
-                    android:textColor="@color/apogee_negative" />
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingLeft="8dp"
+                    android:paddingTop="10dp"
+                    android:paddingRight="8dp"
+                    android:paddingBottom="10dp"
+                    android:text="@string/settings_exit_app" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/settings_refresh_button"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:text="@string/settings_refresh_now" />
+
+            <!-- Time zone display -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_timezone"
+                    android:textColor="@color/apogee_text_secondary"
+                    android:textSize="@dimen/text_secondary" />
+
+                <TextView
+                    android:id="@+id/settings_timezone_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_timezone_value"
+                    android:textColor="@color/apogee_text_primary"
+                    android:textSize="@dimen/text_secondary"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_2"
-                android:lineSpacingMultiplier="1.2"
+                android:lineSpacingExtra="2dp"
                 android:text="@string/settings_recovery_note"
                 android:textColor="@color/apogee_text_secondary"
                 android:textSize="12sp" />
-
-            <!-- Debug-only slot populated exclusively by app/src/debug in DEBUG builds -->
-            <LinearLayout
-                android:id="@+id/settings_debug_slot"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:orientation="vertical"
-                android:visibility="gone" />
 
             <View
                 android:layout_width="match_parent"
@@ -347,11 +243,131 @@
                 android:layout_marginBottom="@dimen/space_3"
                 android:background="@color/apogee_divider" />
 
+            <!-- Automatic Night Schedule (B11) -->
+            <TextView
+                style="@style/ApogeeTextEyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_2"
+                android:text="@string/settings_section_night" />
+
+            <Button
+                android:id="@+id/night_auto"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/night_start"
+                    style="@style/ApogeeButtonOutline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp" />
+
+                <View
+                    android:layout_width="@dimen/space_2"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/night_end"
+                    style="@style/ApogeeButtonOutline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/space_4"
+                android:layout_marginBottom="@dimen/space_3"
+                android:background="@color/apogee_divider" />
+
+            <!-- Home Dashboard Layout & Rotation (B10, B13A-D) -->
+            <TextView
+                style="@style/ApogeeTextEyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_2"
+                android:text="@string/settings_section_home" />
+
+            <Button
+                android:id="@+id/filter_spacex"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/widget_order"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2" />
+
+            <Button
+                android:id="@+id/show_overview"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/rotation"
+                    style="@style/ApogeeButtonOutline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp" />
+
+                <View
+                    android:layout_width="@dimen/space_2"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/rotation_pause"
+                    style="@style/ApogeeButtonOutline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp" />
+            </LinearLayout>
+
+            <!-- Debug-only diagnostics slot (populated exclusively in DEBUG via DiagnosticsBridge) -->
+            <LinearLayout
+                android:id="@+id/settings_debug_slot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
             <TextView
                 android:id="@+id/settings_footer_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingMultiplier="1.2"
+                android:layout_marginTop="@dimen/space_4"
                 android:textColor="@color/apogee_text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>

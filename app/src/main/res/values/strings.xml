@@ -5,7 +5,7 @@
     <string name="settings_button_desc">Open display settings</string>
     <string name="close_settings_desc">Close display settings</string>
     <string name="back_button_label">←  Back</string>
-    <string name="back_button_desc">Return to launch dashboard</string>
+    <string name="back_button_desc">Return to previous screen</string>
     <string name="symbol_close">×</string>
     <string name="symbol_chevron">›</string>
     <string name="countdown_zero">00</string>
@@ -14,6 +14,20 @@
     <string name="hero_subtitle_format">%1$s  /  %2$s</string>
     <string name="row_subtitle_format">%1$s · %2$s</string>
 
+    <!-- Five-section v1.2 navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_launches">Launches</string>
+    <string name="nav_spacex">SpaceX</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_track">Track</string>
+
+    <!-- Notifications (P1-01) -->
+    <string name="notification_channel_reminders">Launch reminders</string>
+    <string name="notification_reminder_title">Scheduled reminder · %1$s</string>
+    <string name="notification_reminder_body_fresh">Last checked %1$s UK · tap to open mission details in APOGEE</string>
+    <string name="notification_reminder_body_stale">Last checked %1$s UK · schedule may have changed — tap to verify</string>
+
+    <!-- Dashboard / Home -->
     <string name="dashboard_title">Launch dashboard</string>
     <string name="dashboard_coverage_cap">Returned launches · %1$d · UK time</string>
     <string name="next_launch_eyebrow">NEXT LAUNCH</string>
@@ -63,9 +77,16 @@
     <string name="orbit_unavailable">Orbit not announced</string>
     <string name="description_unavailable">Mission overview not yet supplied by the schedule source.</string>
 
+    <!-- Mission Detail (S02 expanded) -->
+    <string name="detail_tab_mission">Mission</string>
+    <string name="detail_tab_vehicle">Vehicle &amp; payload</string>
+    <string name="detail_tab_updates">Updates</string>
     <string name="detail_section_timing">LAUNCH TIMING</string>
     <string name="detail_section_overview">MISSION OVERVIEW</string>
     <string name="detail_section_vehicle">VEHICLE &amp; LAUNCH SITE</string>
+    <string name="detail_section_intelligence">PAYLOAD &amp; BOOSTER INTELLIGENCE</string>
+    <string name="detail_section_webcast">OFFICIAL WEBCAST &amp; QR</string>
+    <string name="detail_section_updates">MISSION UPDATES &amp; OBSERVED CHANGES</string>
     <string name="detail_label_mission">Mission</string>
     <string name="detail_label_local_time">Local (UK)</string>
     <string name="detail_label_utc_time">UTC Reference</string>
@@ -87,7 +108,18 @@
     <string name="detail_timing_note_stale">Cached schedule is stale — timing may have changed since last update.</string>
     <string name="detail_timing_note_passed_net">Scheduled time has passed — awaiting official status update; outcome is not inferred.</string>
     <string name="detail_timing_note_hold">Launch is on hold — countdown paused until a new time is confirmed.</string>
+    <string name="action_favourite_add">Favourite</string>
+    <string name="action_favourite_remove">Favourited</string>
+    <string name="action_pin_add">Pin to Home</string>
+    <string name="action_pin_remove">Pinned</string>
+    <string name="action_reminder_add">15m Reminder</string>
+    <string name="action_reminder_remove">Reminder On</string>
+    <string name="webcast_refresh_action">Refresh webcast</string>
+    <string name="updates_refresh_action">Refresh updates</string>
+    <string name="webcast_unavailable">Official webcast unavailable</string>
+    <string name="updates_none_cached">No cached LL2 mission updates for this launch.</string>
 
+    <!-- Footer -->
     <string name="footer_condition_fresh">Schedule current</string>
     <string name="footer_condition_stale">Schedule stale</string>
     <string name="footer_condition_offline_cached">Offline · cached</string>
@@ -98,13 +130,18 @@
     <string name="footer_updated_with_notice">%1$s · %2$s</string>
     <string name="footer_synthetic_badge">SYNTHETIC FIXTURE · DEBUG</string>
 
+    <!-- Launch Focus -->
     <string name="focus_eyebrow">LAUNCH FOCUS</string>
     <string name="focus_subtitle_format">%1$s · %2$s · %3$s</string>
     <string name="focus_not_live_telemetry">Planned launch time · not live telemetry</string>
     <string name="focus_back_dashboard">‹  Dashboard</string>
     <string name="focus_reenter_action">Launch focus</string>
 
+    <!-- Settings Overlay (S04 expanded) -->
     <string name="settings_title">Display settings</string>
+    <string name="settings_section_appliance">APPLIANCE &amp; DISPLAY</string>
+    <string name="settings_section_night">AUTOMATIC NIGHT SCHEDULE (UK)</string>
+    <string name="settings_section_home">HOME DASHBOARD LAYOUT</string>
     <string name="settings_keep_awake">Keep screen awake while visible</string>
     <string name="settings_brightness_label">App-window brightness (restored on exit)</string>
     <string name="settings_brightness_normal">Normal</string>
@@ -116,24 +153,72 @@
     <string name="settings_exit_fullscreen">Exit fullscreen</string>
     <string name="settings_enter_fullscreen">Enter fullscreen</string>
     <string name="settings_exit_app">Exit APOGEE</string>
-    <string name="settings_recovery_note">Exiting restores normal system navigation, brightness, and screen sleep. Reopen APOGEE from the launcher at any time.</string>
+    <string name="settings_recovery_note">Exit fullscreen toggles system bars while staying in APOGEE. Exit APOGEE closes the app and restores normal navigation, brightness, and screen sleep.</string>
     <string name="settings_on">On</string>
     <string name="settings_off">Off</string>
-    <string name="settings_footer_version_format">APOGEE v%1$s · Schedule data: Launch Library 2 (The Space Devs) · No Google services or background telemetry.</string>
+    <string name="settings_footer_version_format">APOGEE v%1$s · Sources: Launch Library 2, CelesTrak, NASA APOD, Spaceflight News API · No Google services or background telemetry.</string>
 
+    <!-- Launches (S05) -->
+    <string name="launches_title">Launches</string>
+    <string name="launches_tab_upcoming">Upcoming</string>
+    <string name="launches_tab_favourites">Favourites</string>
+    <string name="launches_tab_history">History (LL2)</string>
+    <string name="launches_search_hint">Search cached history (mission, rocket, provider)</string>
+    <string name="launches_favourites_empty">No saved favourite missions yet. Open any mission and tap Favourite.</string>
+    <string name="launches_history_empty">No cached past launches match this query yet.</string>
+    <string name="filter_provider_label">Provider</string>
+    <string name="filter_rocket_label">Rocket</string>
+    <string name="filter_country_label">Country</string>
+    <string name="filter_all">All</string>
+
+    <!-- SpaceX Hub (S06) -->
+    <string name="spacex_title">SpaceX hub</string>
+    <string name="spacex_tab_overview">Overview</string>
+    <string name="spacex_tab_boosters">Boosters</string>
+    <string name="spacex_tab_leaderboard">Leaderboard</string>
+    <string name="spacex_tab_starship">Starship</string>
+    <string name="spacex_booster_search_hint">Filter cached Falcon 9 boosters by ID or serial</string>
+    <string name="spacex_no_upcoming">No SpaceX upcoming launches in current cached schedule.</string>
+    <string name="spacex_no_boosters">No verified Falcon 9 booster stage records cached yet.</string>
+    <string name="spacex_starship_note">Starship development milestones display only source-linked verified records. Planned and completed states are kept separate.</string>
+
+    <!-- Explore (S07) -->
+    <string name="explore_title">Explore</string>
+    <string name="explore_tab_today">Today in space</string>
+    <string name="explore_tab_news">News</string>
+    <string name="explore_tab_apod">APOD</string>
+    <string name="explore_tab_rockets">Rockets &amp; compare</string>
+    <string name="explore_rocket_search_hint">Search cached rocket configurations</string>
+    <string name="explore_rockets_empty">No verified rocket configurations cached yet. Offline catalogue populates once LL2 configuration adapter is active.</string>
+    <string name="explore_compare_button">Compare selected</string>
+    <string name="explore_refresh_news">Refresh news</string>
+    <string name="explore_refresh_apod">Refresh APOD</string>
+    <string name="explore_cache_empty">No cached entries yet.</string>
+
+    <!-- Track (S08) -->
+    <string name="track_title">ISS tracker &amp; flyovers</string>
+    <string name="track_caveat">Calculated from cached orbital elements · not live telemetry</string>
+    <string name="track_position_loading">Calculating ISS position from cached elements…</string>
+    <string name="track_no_elements">No cached ISS orbital elements yet. Refresh once CelesTrak source is enabled.</string>
+    <string name="track_stale_elements">Orbital elements stale or clock mismatch — flyover predictions suppressed.</string>
+    <string name="track_lat_hint">Lat (e.g. 51.61)</string>
+    <string name="track_lon_hint">Lon (e.g. 0.52)</string>
+    <string name="track_observer_saved">Observing site saved</string>
+    <string name="track_observer_invalid">Invalid coordinates — previous site retained</string>
+    <string name="track_flyovers_heading">LOCAL FLYOVER PREDICTIONS (UK TIME)</string>
+    <string name="track_flyovers_caveat">Geometric horizon · bearings from north · possible at peak = sunlit, Sun ≤ −6°, peak ≥ 10°. Weather and brightness unknown.</string>
+    <string name="track_no_passes">No complete passes predicted before cached elements expire.</string>
+
+    <!-- Shared expansion labels -->
     <string name="unit_days">DAYS</string>
     <string name="unit_hrs">HRS</string>
     <string name="unit_min">MIN</string>
     <string name="unit_sec">SEC</string>
     <string name="option_pair">%1$s · %2$s</string>
     <string name="no_matches">No matching launches</string>
-    <string name="no_matches_body">Clear filters in Settings to see all cached missions.</string>
-    <string name="reset_filters">Clear all filters</string>
-    <string name="mission_actions">Favourite · Pin · Alerts · Changes</string>
+    <string name="no_matches_body">Clear filters in Launches or Settings to see all cached missions.</string>
+    <string name="reset_filters">Clear filters</string>
     <string name="saved_missions">Favourite missions</string>
-    <string name="history">Launch history · LL2</string>
-    <string name="explore">Explore · Space discovery</string>
-    <string name="track">Track · ISS and flyovers</string>
     <string name="browser_missing">Browser unavailable</string>
     <string name="search_history">Search</string>
     <string name="load_history">Load page %1$d</string>
@@ -142,7 +227,26 @@
     <string name="refresh_orbit">Refresh ISS elements</string>
     <string name="map_source">CelesTrak · Dr T.S. Kelso / 18 SDS · Natural Earth · Wickford default 51.61, 0.52</string>
     <string name="open_site">Open %1$s ↗</string>
-    <string name="offline_only">Offline only · refresh disabled</string>
-    <string name="news_offline">News · offline only</string>
-    <string name="apod_offline">APOD · offline only</string>
+    <string name="offline_only">Offline only · source gated</string>
+    <string name="news_offline">News · source gated</string>
+    <string name="apod_offline">APOD · source gated</string>
+    <string name="pref_requires_live">Saved missions require a live or cached schedule.</string>
+    <string name="pref_limit_reached">Remove a favourite first (20 saved limit).</string>
+    <string name="pref_save_failed">Unable to save mission preferences.</string>
+    <string name="pref_schedule_unavailable">Preferences saved · reminder alarm unavailable on device.</string>
+    <string name="pref_saved_notice">Preferences saved · reminders require a fresh exact future NET.</string>
+    <string name="pref_removed_notice">Favourite and reminder removed.</string>
+    <string name="pref_grant_notif_notice">Grant notification permission, then tap Reminder again.</string>
+    <string name="explore_load_rockets_page">Load catalogue page %1$d</string>
+    <string name="explore_catalogue_offline">Catalogue · source gated</string>
+    <string name="detail_vehicle_refresh_action">Refresh details</string>
+    <string name="track_observer_save_failed">Unable to save observing site — previous site retained</string>
+    <string name="history_all_cached">All 10 pages cached</string>
+    <string name="saved_count_format">%1$d saved</string>
+    <string name="history_count_format">%1$d / %2$d</string>
+    <string name="detail_utc_est_format">Est. %1$s</string>
+    <string name="detail_webcast_verified_format">Official webcast verified · %1$s</string>
+    <string name="detail_observed_changes_format">Observed schedule changes:\n%1$s</string>
+    <string name="detail_observed_changes_none">Observed schedule changes: none recorded in local archive.</string>
+    <string name="track_stale_epoch_format">%1$s · epoch %2$s</string>
 </resources>

@@ -6,7 +6,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Minimal V1.0 top bar (expands cleanly at 200% font scale without clipping clock date) -->
+        <!-- Approved v1.2 five-section top bar (brand + 5 tabs + UK clock + Settings gear) -->
         <LinearLayout
             android:id="@+id/top_bar"
             android:layout_width="match_parent"
@@ -49,15 +49,54 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <View
+            <HorizontalScrollView
+                android:id="@+id/nav_scroll"
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_3"
+                android:layout_marginRight="@dimen/space_3"
+                android:layout_weight="1"
+                android:fillViewport="false"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/nav_tabs_row"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/nav_tab_home"
+                        style="@style/ApogeeNavTab"
+                        android:text="@string/nav_home" />
+
+                    <Button
+                        android:id="@+id/nav_tab_launches"
+                        style="@style/ApogeeNavTab"
+                        android:text="@string/nav_launches" />
+
+                    <Button
+                        android:id="@+id/nav_tab_spacex"
+                        style="@style/ApogeeNavTab"
+                        android:text="@string/nav_spacex" />
+
+                    <Button
+                        android:id="@+id/nav_tab_explore"
+                        style="@style/ApogeeNavTab"
+                        android:text="@string/nav_explore" />
+
+                    <Button
+                        android:id="@+id/nav_tab_track"
+                        style="@style/ApogeeNavTab"
+                        android:text="@string/nav_track" />
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/space_4"
+                android:layout_marginRight="@dimen/space_3"
                 android:gravity="end"
                 android:orientation="vertical">
 
