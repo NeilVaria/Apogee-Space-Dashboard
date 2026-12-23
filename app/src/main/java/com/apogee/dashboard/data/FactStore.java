@@ -48,7 +48,7 @@ public final class FactStore {
     private static boolean fresh(SQLiteDatabase db,String sql,String[] args,Evidence next) {
         try (Cursor c = db.rawQuery(sql,args)) {
             if (!c.moveToFirst()) return true;
-            return next.fetched>=c.getLong(0) && (c.isNull(1)
+            return (next.fetched>=c.getLong(0) || c.getLong(0)>System.currentTimeMillis()) && (c.isNull(1)
                     || (next.updated!=null && next.updated>=c.getLong(1)));
         }
     }
@@ -63,16 +63,24 @@ public final class FactStore {
         return true;
     }
 
+    interface PayloadCheck { boolean accepts(Payload payload); }
+
+    // Check every child before updating the slice header or deleting any child.
+    static boolean replacePayloads(List<Payload> rows,PayloadCheck check) {
+        if (rows==null) return false;
+        for (Payload row : rows) if (!check.accepts(row)) return false;
+        return true;
+    }
+
     void save(FactBatch batch) {
         SQLiteDatabase db = open();
         String id = batch.launch.id;
         db.beginTransaction();
         try {
             if (batch.configuration!=null) section(db,batch,"configuration");
-            if (batch.payloads!=null && section(db,batch,"payload")) {
-                for (Payload p : batch.payloads)
-                    if (!fresh(db,"SELECT fetched,updated FROM payload WHERE launch=? AND id=?",
-                            new String[]{id,p.record.id},p.record)) return;
+            if (replacePayloads(batch.payloads,p -> fresh(db,
+                    "SELECT fetched,updated FROM payload WHERE launch=? AND id=?",
+                    new String[]{id,p.record.id},p.record)) && section(db,batch,"payload")) {
                 db.execSQL("DELETE FROM payload WHERE launch=?",new Object[]{id});
                 for (Payload p : batch.payloads) {
                     Evidence e = p.record;

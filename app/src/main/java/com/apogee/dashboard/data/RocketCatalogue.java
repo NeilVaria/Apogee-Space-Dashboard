@@ -35,7 +35,7 @@ public final class RocketCatalogue {
             db.execSQL("CREATE TABLE IF NOT EXISTS catalogue_page(page INTEGER PRIMARY KEY,fetched INTEGER)");
             try (Cursor c = db.rawQuery("SELECT fetched FROM catalogue_page WHERE page=?",
                     new String[]{String.valueOf(page)})) {
-                if (c.moveToFirst() && now-c.getLong(0)<3600000L) return "Page already checked";
+                if (c.moveToFirst() && SecondaryCache.recent(now,c.getLong(0))) return "Page already checked";
             }
             if (upcoming==null || upcoming.isPartial() || upcoming.getLaunches().isEmpty()
                     || !screen.visible() || !budget.reserveSecondary(now,upcoming) || !screen.visible())
@@ -48,10 +48,10 @@ public final class RocketCatalogue {
                 else budget.recordHardFailure(done);
                 return "Catalogue unavailable · retained cache";
             }
-            List<Rocket> rows = ConfigurationAdapter.page(new JSONObject(response.body),done);
+            List<Rocket> rows = ConfigurationAdapter.page(new JSONObject(response.body),done,true);
             db.beginTransaction();
             try {
-                savePage(rows);
+                savePage(rows,true);
                 db.execSQL("INSERT OR REPLACE INTO catalogue_page VALUES(?,?)",new Object[]{page,done});
                 db.setTransactionSuccessful();
             } finally { db.endTransaction(); }
@@ -103,9 +103,9 @@ public final class RocketCatalogue {
                     }
                 }
                 db.execSQL("INSERT OR REPLACE INTO configurations SELECT ?,?,?,?,?,?,?,?,?,?,(SELECT coalesce(max(touched),0)+1 FROM configurations) "
-                    +"WHERE NOT EXISTS(SELECT 1 FROM configurations WHERE id=? AND (fetched>? OR updated>coalesce(?,-1)))",
+                    +"WHERE NOT EXISTS(SELECT 1 FROM configurations WHERE id=? AND ((fetched>? AND fetched<=?) OR updated>coalesce(?,-1)))",
                     new Object[]{e.id,rocket.name,rocket.service,e.source,e.fetched,e.updated,rocket.heightM,
-                            rocket.payloadDefinition,rocket.payloadKg,rocket.qualification,e.id,e.fetched,e.updated});
+                            rocket.payloadDefinition,rocket.payloadKg,rocket.qualification,e.id,e.fetched,System.currentTimeMillis(),e.updated});
                 if (detailed) db.execSQL("INSERT OR IGNORE INTO detailed_configuration "
                         +"SELECT id FROM configurations WHERE id=? AND fetched=?",
                         new Object[]{e.id,e.fetched});

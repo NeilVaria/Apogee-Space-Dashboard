@@ -43,10 +43,14 @@ public final class MissionArchive extends SQLiteOpenHelper implements SnapshotSt
 
     public enum PreferenceResult { SAVED, LIMIT, UNAVAILABLE, STORAGE_ERROR, SCHEDULE_UNAVAILABLE }
 
+    static boolean canEdit(LaunchSnapshot snapshot,boolean favourite) {
+        return snapshot!=null && !snapshot.isSynthetic() && (!favourite || !snapshot.isLoading());
+    }
+
     /** Serial IO only. Pass desired states so queued duplicate taps are idempotent. */
     public synchronized PreferenceResult setMission(Launch launch,LaunchSnapshot snapshot,boolean favourite,
                                                      boolean pinned,boolean alert) {
-        if (snapshot==null || snapshot.isLoading() || snapshot.isSynthetic() || launch==null)
+        if (launch==null || !canEdit(snapshot,favourite))
             return PreferenceResult.UNAVAILABLE;
         String id = launch.getId();
         android.content.SharedPreferences prefs = MissionAlerts.prefs(context);

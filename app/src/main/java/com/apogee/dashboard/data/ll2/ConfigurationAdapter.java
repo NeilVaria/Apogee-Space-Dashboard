@@ -10,7 +10,7 @@ public final class ConfigurationAdapter {
 
     public static String endpoint(int page) {
         if (page<0 || page>=5) throw new IllegalArgumentException();
-        return "https://ll.thespacedevs.com/2.3.0/launcher_configurations/?limit=20&offset="+(20*page);
+        return "https://ll.thespacedevs.com/2.3.0/launcher_configurations/?mode=detailed&limit=20&offset="+(20*page);
     }
 
     private static Double positive(JSONObject row,String field) throws JSONException {
@@ -41,13 +41,17 @@ public final class ConfigurationAdapter {
     }
 
     public static List<Rocket> page(JSONObject root,long fetched) throws JSONException {
+        return page(root,fetched,false);
+    }
+
+    public static List<Rocket> page(JSONObject root,long fetched,boolean detailed) throws JSONException {
         JSONArray rows = root.getJSONArray("results");
         if (rows.length()>20 || !(root.opt("count") instanceof Number)
                 || root.getLong("count")<rows.length()) throw new JSONException("Invalid page");
         List<Rocket> result = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         for (int i=0;i<rows.length();i++) {
-            Rocket rocket = parse(rows.getJSONObject(i),fetched,false);
+            Rocket rocket = parse(rows.getJSONObject(i),fetched,detailed);
             if (rocket==null) continue;
             if (!ids.add(rocket.configuration.id)) throw new JSONException("Repeated configuration");
             result.add(rocket);

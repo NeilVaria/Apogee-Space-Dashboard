@@ -52,6 +52,17 @@ public final class DiscoveryStore {
         return refresh(feed);
     }
 
+    interface WallClock { long now(); }
+
+    static final class Response {
+        final HttpTransport.HttpResponse value;
+        final long completed;
+        Response(HttpTransport http,Feed feed,WallClock clock) throws HttpTransport.TransportException {
+            value = http.get(feed.url);
+            completed = clock.now();
+        }
+    }
+
     public String refresh(Feed feed) {
         if (!FeatureFlags.permits(feed==Feed.APOD ? Source.APOD : Source.NEWS)) return "Refresh disabled";
         String key = feed.name();
@@ -60,9 +71,10 @@ public final class DiscoveryStore {
         if (gate==HostBudget.Result.STORAGE_ERROR) return "Budget unavailable · showing saved content";
         if (gate!=HostBudget.Result.RESERVED) return "Refresh limited · showing saved content";
         try {
-            HttpTransport.HttpResponse response = http.get(feed.url);
+            Response received = new Response(http,feed,System::currentTimeMillis);
+            HttpTransport.HttpResponse response = received.value;
             if (response.statusCode!=200) {
-                if (!budget.retry(key,System.currentTimeMillis(),response.statusCode,response.retryAfterHeader,feed.interval))
+                if (!budget.retry(key,received.completed,response.statusCode,response.retryAfterHeader,feed.interval))
                     return "Cooldown storage unavailable · showing saved content";
                 return "Service unavailable · HTTP "+response.statusCode;
             }
@@ -70,7 +82,7 @@ public final class DiscoveryStore {
             JSONArray cache = new JSONArray();
             for (Item row : rows) cache.put(new JSONArray().put(row.title).put(row.credit)
                     .put(row.link).put(row.image == null ? "" : row.image));
-            if (!prefs.edit().putString(key,cache.toString()).putLong(key+"Time",now).commit())
+            if (!prefs.edit().putString(key,cache.toString()).putLong(key+"Time",received.completed).commit())
                 return "Could not save metadata";
             if (feed == Feed.APOD && FeatureFlags.permits(Source.APOD_IMAGE) && rows.get(0).image!=null) {
                 if (!download(rows.get(0).image)) return "Metadata updated · image unavailable";

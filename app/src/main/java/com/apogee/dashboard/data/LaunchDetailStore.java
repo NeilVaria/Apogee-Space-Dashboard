@@ -87,8 +87,12 @@ public final class LaunchDetailStore {
     }
 
     static void merge(JSONObject page,JSONObject patch) throws JSONException {
+        merge(page,patch,System.currentTimeMillis());
+    }
+
+    static void merge(JSONObject page,JSONObject patch,long now) throws JSONException {
         for (String key : new String[]{"timelineAt","webcastAt"}) {
-            if (!patch.has(key) || patch.getLong(key)<=page.optLong(key,0)) continue;
+            if (!patch.has(key) || !SecondaryCache.newer(page.optLong(key,0),patch.getLong(key),now)) continue;
             String value = key.equals("timelineAt") ? "updates" : "official";
             page.put(key,patch.getLong(key)).put(value,patch.get(value));
         }
@@ -103,7 +107,7 @@ public final class LaunchDetailStore {
             long now = System.currentTimeMillis();
             long checked = section==Source.DETAIL ? cached(open(),id).optLong("detailAt",0)
                     : read(id,section).fetched;
-            if (now-checked<3600000L) return "Already checked within one hour";
+            if (SecondaryCache.recent(now,checked)) return "Already checked within one hour";
             if (upcoming==null || upcoming.isPartial() || upcoming.getLaunches().isEmpty()
                     || !screen.visible() || !budget.reserveSecondary(now,upcoming) || !screen.visible())
                 return "Upcoming schedule has priority";
@@ -138,8 +142,8 @@ public final class LaunchDetailStore {
                 if (!page.isNull("revision") && (revision==null || revision<page.getLong("revision")))
                     return "Earlier revision · retained cache";
                 if (revision!=null) page.put("revision",revision);
-                merge(page,patch);
-                if (patch.has("detailAt") && done>page.optLong("detailAt",0)
+                merge(page,patch,done);
+                if (patch.has("detailAt") && SecondaryCache.newer(page.optLong("detailAt",0),done,done)
                         && (page.isNull("detailUpdated") || (adapter.facts.launch.updated!=null
                         && adapter.facts.launch.updated>=page.getLong("detailUpdated")))) {
                     new FactStore(archive,new HistoryStore(archive,budget,http)).save(adapter.facts);

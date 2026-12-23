@@ -77,6 +77,37 @@ public class ProviderProjectionTest {
         assertThrows(JSONException.class,()->new LaunchDetailAdapter("wrong",launch,10,true,true));
     }
 
+    @Test public void stageIdentityAndLandingDoNotDependOnMissionOutcome() throws Exception {
+        JSONObject launcher = new JSONObject().put("id",123).put("is_placeholder",false)
+                .put("url","https://ll.thespacedevs.com/2.3.0/launchers/123/")
+                .put("status",new JSONObject().put("name","active"));
+        JSONObject landing = new JSONObject().put("attempt",true).put("success",false);
+        JSONObject stage = new JSONObject().put("id",7).put("launcher",launcher).put("type","Core")
+                .put("launcher_flight_number",2).put("landing",landing);
+        JSONArray rows = new JSONArray().put(stage);
+        Stage core = StageAdapter.parse(ID,rows,10).get("7");
+        assertNull(core.documentedFlights);
+        assertNull(core.reused);
+        assertEquals(Recovery.UNKNOWN,core.outcome);
+        landing.put("success",true);
+        assertEquals(Recovery.SUCCESS,StageAdapter.parse(ID,rows,10).get("7").outcome);
+        landing.put("attempt",false);
+        assertEquals(Recovery.UNKNOWN,StageAdapter.parse(ID,rows,10).get("7").outcome);
+        assertNull(StageAdapter.parse(ID,new JSONArray().put(stage).put(stage),10));
+        launcher.put("id",999);
+        assertNull(StageAdapter.parse(ID,rows,10));
+    }
+
+    @Test public void detailedConfigurationUsesOnlyQualifiedMeasurements() throws Exception {
+        assertTrue(ConfigurationAdapter.endpoint(1).contains("mode=detailed"));
+        JSONObject page = new JSONObject().put("count",1).put("results",
+                new JSONArray().put(config(true).put("length",20).put("leo_capacity",200)));
+        Rocket rocket = ConfigurationAdapter.page(page,10,true).get(0);
+        assertNull(rocket.heightM);
+        assertTrue(rocket.qualification.contains("20.0 m"));
+        assertEquals(200,rocket.payloadKg,0);
+    }
+
     @Test public void starshipRequiresProgramIdentityAndMatchingEvidence() throws Exception {
         JSONObject program = new JSONObject().put("id",2).put("name","SpaceX Starship");
         JSONObject row = new JSONObject().put("id",ID).put("name","Starship")

@@ -81,9 +81,9 @@ public final class HistoryStore {
         SQLiteDatabase db = open();
         db.execSQL("CREATE TABLE IF NOT EXISTS history_page(page INTEGER PRIMARY KEY, fetched INTEGER)");
         int next = 0;
-        try (Cursor c = db.rawQuery("SELECT page FROM history_page WHERE fetched>? ORDER BY page",
-                new String[]{String.valueOf(System.currentTimeMillis()-3600000L)})) {
-            while (c.moveToNext() && c.getInt(0)==next) next++;
+        long now = System.currentTimeMillis();
+        try (Cursor c = db.rawQuery("SELECT page,fetched FROM history_page ORDER BY page",null)) {
+            while (c.moveToNext() && c.getInt(0)==next && SecondaryCache.recent(now,c.getLong(1))) next++;
         }
         return next+1;
     }
@@ -102,6 +102,29 @@ public final class HistoryStore {
         }
     }
 
+    static Map<String,LaunchDetailAdapter> projectDetails(org.json.JSONObject root,LaunchSnapshot data,long done) {
+        Map<String,LaunchDetailAdapter> details = new HashMap<>();
+        Set<String> seen = new HashSet<>();
+        org.json.JSONArray rows = root.optJSONArray("results");
+        if (rows==null || rows.length()>20) return details;
+        for (int i=0;i<rows.length();i++) {
+            org.json.JSONObject row = rows.optJSONObject(i);
+            if (row==null) continue;
+            String id = row.optString("id","");
+            if (data.findById(id)==null) continue;
+            if (!seen.add(id)) {
+                details.remove(id);
+                continue;
+            }
+            try {
+                details.put(id,new LaunchDetailAdapter(id,row,done,FeatureFlags.permits(Source.CONFIGURATION),true));
+            } catch (org.json.JSONException | IllegalArgumentException invalid) {
+                // Keep the normalized history entry even if optional evidence cannot be linked.
+            }
+        }
+        return details;
+    }
+
     public String fetch(int page, LaunchSnapshot upcoming, Screen screen) {
         if (!FeatureFlags.permits(Source.HISTORY)) return "History refresh disabled";
         if (page < 0 || page >= 10) return "Page unavailable";
@@ -110,14 +133,15 @@ public final class HistoryStore {
         long now = System.currentTimeMillis();
         try (Cursor c = db.rawQuery("SELECT fetched FROM history_page WHERE page=?",
                 new String[]{String.valueOf(page)})) {
-            if (c.moveToFirst() && now - c.getLong(0) < 3600000L) return "Page already cached";
+            if (c.moveToFirst() && SecondaryCache.recent(now,c.getLong(0))) return "Page already cached";
         }
         if (upcoming==null || upcoming.isPartial() || upcoming.getLaunches().isEmpty()
                 || !screen.visible() || !budget.reserveSecondary(now, upcoming) || !screen.visible()) return "Upcoming schedule has priority · try later";
         try {
+            boolean detailed = FeatureFlags.permits(Source.DETAIL) && FeatureFlags.permits(Source.LAUNCHER);
             HttpTransport.HttpResponse response = http.get(
-                    "https://ll.thespacedevs.com/2.3.0/launches/previous/?limit=20&ordering=-net&mode=normal&offset="
-                    + (page * 20));
+                    "https://ll.thespacedevs.com/2.3.0/launches/previous/?limit=20&ordering=-net&mode="
+                    +(detailed ? "detailed" : "normal")+"&offset="+(page*20));
             long done = System.currentTimeMillis();
             if (response.statusCode == 429) {
                 budget.recordRateLimited(done, response.retryAfterHeader);
@@ -131,17 +155,27 @@ public final class HistoryStore {
             org.json.JSONObject root = new org.json.JSONObject(response.body);
             LaunchSnapshot data = new Ll2Adapter().parsePage(root,done);
             StarshipAdapter program = FeatureFlags.permits(Source.STARSHIP) ? new StarshipAdapter(root,data) : null;
+            Map<String,LaunchDetailAdapter> details = detailed ? projectDetails(root,data,done)
+                    : Collections.emptyMap();
+            FactStore facts = new FactStore(archive,this);
             db.beginTransaction();
             try {
                 for (Launch l : data.getLaunches()) {
-                    try (Cursor c = db.rawQuery("SELECT fetched,body FROM history WHERE id=?",new String[]{l.getId()})) {
+                    try (Cursor c = db.rawQuery("SELECT body,fetched FROM history WHERE id=?",new String[]{l.getId()})) {
                         if (c.moveToFirst()) {
-                            LaunchSnapshot saved = SnapshotJsonCodec.decodeFromUtf8Bytes(c.getBlob(1));
+                            LaunchSnapshot saved = SnapshotJsonCodec.decodeFromUtf8Bytes(c.getBlob(0));
+                            long priorCheck = c.getLong(1);
+                            if (priorCheck>done && priorCheck<=System.currentTimeMillis()) continue;
                             Launch prior = saved==null ? null : saved.findById(l.getId());
-                            if (c.getLong(0)>done || (prior!=null && prior.getSourceUpdatedUtc()!=null
+                            if (prior!=null && prior.getSourceUpdatedUtc()!=null
                                     && (l.getSourceUpdatedUtc()==null
-                                    || l.getSourceUpdatedUtc()<prior.getSourceUpdatedUtc()))) continue;
+                                    || l.getSourceUpdatedUtc()<prior.getSourceUpdatedUtc())) continue;
                         }
+                    }
+                    LaunchDetailAdapter detail = details.get(l.getId());
+                    if (detail!=null) {
+                        facts.save(detail.facts);
+                        if (detail.configuration!=null) new RocketCatalogue(archive).save(detail.configuration);
                     }
                     LaunchSnapshot single = new LaunchSnapshot(1, done, "LL2", false, false, false,
                             null, null, Collections.singletonList(l));
@@ -149,7 +183,7 @@ public final class HistoryStore {
                             new Object[]{l.getId(), l.getNetUtc(), done, SnapshotJsonCodec.encodeToUtf8Bytes(single)});
                 }
                 if (program!=null && !program.events.isEmpty())
-                    new FactStore(archive,this).saveMilestones(program.events,program.links,done);
+                    facts.saveMilestones(program.events,program.links,done);
                 db.execSQL("DELETE FROM history WHERE id NOT IN "
                         + "(SELECT id FROM history ORDER BY net DESC,id LIMIT 200)");
                 try (Cursor table = db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name='fact_section'",null)) {
