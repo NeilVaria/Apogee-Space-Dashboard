@@ -22,7 +22,9 @@
     <string name="mission_details_action">Mission details  ›</string>
     <string name="view_details_action">View mission</string>
     <string name="refresh_action">Refresh</string>
+    <string name="refreshing_action">Refreshing…</string>
     <string name="check_again_action">Check again</string>
+    <string name="retry_action">Retry</string>
 
     <string name="status_scheduled">SCHEDULED</string>
     <string name="status_tentative">TENTATIVE</string>
@@ -45,6 +47,8 @@
     <string name="loading_body">Reading cached schedule data. Upcoming missions will appear as soon as available.</string>
     <string name="empty_title">No upcoming launches</string>
     <string name="empty_body">No eligible upcoming launches are present in the current schedule. This is not a network error.</string>
+    <string name="no_cache_error_title">Unable to load launch schedule</string>
+    <string name="no_cache_error_body">No cached launch schedule is available yet. Check network connectivity and try again.</string>
     <string name="no_further_launches">No further upcoming launches in this schedule.</string>
     <string name="provider_unavailable">Provider unavailable</string>
     <string name="vehicle_unavailable">Vehicle unavailable</string>
@@ -69,8 +73,12 @@
 
     <string name="footer_condition_fresh">Schedule current</string>
     <string name="footer_condition_stale">Schedule stale</string>
+    <string name="footer_condition_offline_cached">Offline · cached</string>
+    <string name="footer_condition_refreshing">Refreshing…</string>
+    <string name="footer_condition_error">Refresh unavailable</string>
     <string name="footer_condition_clock">Check device clock</string>
     <string name="footer_condition_loading">Loading…</string>
+    <string name="footer_updated_with_notice">%1$s · %2$s</string>
     <string name="footer_synthetic_badge">SYNTHETIC FIXTURE · DEBUG</string>
 
     <string name="settings_title">Display settings</string>
@@ -83,7 +91,7 @@
     <string name="settings_exit_app">Exit APOGEE</string>
     <string name="settings_on">On</string>
     <string name="settings_off">Off</string>
-    <string name="settings_footer_note">APOGEE v0.1.0-b02a · Desk launch display · No Google services or background telemetry.</string>
+    <string name="settings_footer_note">APOGEE v0.1.0-b04 · Schedule data: Launch Library 2 (The Space Devs) · No Google services or background telemetry.</string>
 
     <string name="unit_days">DAYS</string>
     <string name="unit_hrs">HRS</string>

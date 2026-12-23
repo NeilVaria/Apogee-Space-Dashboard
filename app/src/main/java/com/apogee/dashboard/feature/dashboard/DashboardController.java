@@ -14,6 +14,7 @@ import com.apogee.dashboard.core.domain.DisplayCategory;
 import com.apogee.dashboard.core.domain.Launch;
 import com.apogee.dashboard.core.domain.LaunchSelector;
 import com.apogee.dashboard.core.domain.LaunchSnapshot;
+import com.apogee.dashboard.core.domain.RepositoryState;
 import com.apogee.dashboard.core.domain.TimeFormatter;
 import com.apogee.dashboard.core.navigation.ScreenController;
 import com.apogee.dashboard.feature.common.UiColorHelper;
@@ -42,6 +43,8 @@ public final class DashboardController implements ScreenController {
 
     private View loadingPanel;
     private View emptyPanel;
+    private TextView emptyTitle;
+    private TextView emptyBody;
     private Button emptyRefreshButton;
     private View contentSplit;
 
@@ -100,6 +103,8 @@ public final class DashboardController implements ScreenController {
 
         loadingPanel = rootView.findViewById(R.id.dashboard_loading_panel);
         emptyPanel = rootView.findViewById(R.id.dashboard_empty_panel);
+        emptyTitle = rootView.findViewById(R.id.dashboard_empty_title);
+        emptyBody = rootView.findViewById(R.id.dashboard_empty_body);
         emptyRefreshButton = rootView.findViewById(R.id.dashboard_empty_refresh);
         contentSplit = rootView.findViewById(R.id.dashboard_content_split);
 
@@ -163,40 +168,61 @@ public final class DashboardController implements ScreenController {
         return false;
     }
 
-    public void renderFull(LaunchSnapshot snapshot, long nowUtc) {
-        if (rootView == null) {
+    public void renderFull(RepositoryState state, long nowUtc) {
+        if (rootView == null || state == null) {
             return;
         }
+        LaunchSnapshot snapshot = state.getSnapshot();
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
-        lastVisualKey = buildVisualKey(snapshot, eval);
-        bindEvaluation(snapshot, eval, nowUtc);
+        lastVisualKey = buildVisualKey(snapshot, eval) + "|" + state.isNoCacheError()
+                + "|" + (state.getErrorMessage() != null ? state.getErrorMessage() : "");
+        bindEvaluation(state, snapshot, eval, nowUtc);
     }
 
     /**
      * Updates only the countdown digits on 1 Hz ticks without rebinding the full layout,
      * falling back to a full rebind only if the featured launch or display category transitions.
      */
-    public void onTick(LaunchSnapshot snapshot, long nowUtc) {
-        if (rootView == null) {
+    public void onTick(RepositoryState state, long nowUtc) {
+        if (rootView == null || state == null) {
             return;
         }
+        LaunchSnapshot snapshot = state.getSnapshot();
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
-        String key = buildVisualKey(snapshot, eval);
+        String key = buildVisualKey(snapshot, eval) + "|" + state.isNoCacheError()
+                + "|" + (state.getErrorMessage() != null ? state.getErrorMessage() : "");
         if (!key.equals(lastVisualKey)) {
             lastVisualKey = key;
-            bindEvaluation(snapshot, eval, nowUtc);
+            bindEvaluation(state, snapshot, eval, nowUtc);
             return;
         }
-        if (eval.isCountdownActive()) {
+        if (!state.isNoCacheError() && eval.isCountdownActive()) {
             bindCountdownDigits(eval.getCountdownSeconds());
         }
     }
 
-    private void bindEvaluation(final LaunchSnapshot snapshot, DashboardEvaluation eval, long nowUtc) {
+    private void bindEvaluation(
+            RepositoryState state,
+            final LaunchSnapshot snapshot,
+            DashboardEvaluation eval,
+            long nowUtc) {
         Context context = rootView.getContext();
         DisplayCategory category = eval.getDisplayCategory();
 
         bindBanner(snapshot);
+
+        if (state.isNoCacheError()) {
+            countLabel.setText(R.string.footer_condition_error);
+            loadingPanel.setVisibility(View.GONE);
+            emptyPanel.setVisibility(View.VISIBLE);
+            contentSplit.setVisibility(View.GONE);
+            emptyTitle.setText(R.string.no_cache_error_title);
+            emptyBody.setText(state.getErrorMessage() != null
+                    ? state.getErrorMessage()
+                    : context.getString(R.string.no_cache_error_body));
+            emptyRefreshButton.setText(R.string.retry_action);
+            return;
+        }
 
         if (category == DisplayCategory.LOADING) {
             countLabel.setText(R.string.footer_condition_loading);
@@ -211,6 +237,9 @@ public final class DashboardController implements ScreenController {
             loadingPanel.setVisibility(View.GONE);
             emptyPanel.setVisibility(View.VISIBLE);
             contentSplit.setVisibility(View.GONE);
+            emptyTitle.setText(R.string.empty_title);
+            emptyBody.setText(R.string.empty_body);
+            emptyRefreshButton.setText(R.string.check_again_action);
             return;
         }
 

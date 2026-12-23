@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.net.ConnectivityManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -22,6 +23,7 @@ import com.apogee.dashboard.core.domain.Launch;
 import com.apogee.dashboard.core.domain.LaunchDataSource;
 import com.apogee.dashboard.core.domain.LaunchSelector;
 import com.apogee.dashboard.core.domain.LaunchSnapshot;
+import com.apogee.dashboard.core.domain.RepositoryState;
 import com.apogee.dashboard.core.domain.TimeFormatter;
 import com.apogee.dashboard.core.navigation.Destination;
 import com.apogee.dashboard.core.navigation.ScreenController;
@@ -83,11 +85,11 @@ public final class MainActivity extends Activity {
             }
             long nowUtc = clock.nowUtcMillis();
             updateClockHeader(nowUtc);
-            LaunchSnapshot snapshot = dataSource.currentSnapshot();
-            updateFooter(snapshot, nowUtc);
+            RepositoryState state = dataSource.currentState();
+            updateFooter(state, nowUtc);
             if (router.getCurrentDestination() == Destination.DASHBOARD
                     && dashboardController != null) {
-                dashboardController.onTick(snapshot, nowUtc);
+                dashboardController.onTick(state, nowUtc);
             }
             scheduleNextSecondTick(nowUtc);
         }
@@ -95,16 +97,24 @@ public final class MainActivity extends Activity {
 
     private final BroadcastReceiver timeChangeReceiver = new BroadcastReceiver() {
         @Override
+        @SuppressWarnings("deprecation")
         public void onReceive(Context context, Intent intent) {
-            if (isResumed) {
-                renderActiveScreen(true);
+            if (!isResumed) {
+                return;
             }
+            if (intent != null && ConnectivityManager.CONNECTIVITY_ACTION.equals(intent.getAction())) {
+                if (isInitialStickyBroadcast()) {
+                    return;
+                }
+                dataSource.onForegroundResume();
+            }
+            renderActiveScreen(true);
         }
     };
 
     private final LaunchDataSource.Listener snapshotListener = new LaunchDataSource.Listener() {
         @Override
-        public void onSnapshotChanged(LaunchSnapshot snapshot) {
+        public void onStateChanged(RepositoryState state) {
             executors.runOnMain(new Runnable() {
                 @Override
                 public void run() {
@@ -278,6 +288,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         isResumed = true;
         dataSource.setListener(snapshotListener);
+        dataSource.onForegroundResume();
         registerTimeReceiver();
         applyWindowPolicies();
         FullscreenHelper.applyImmersive(getWindow(), immersiveEnabled);
@@ -296,6 +307,7 @@ public final class MainActivity extends Activity {
         isResumed = false;
         stopForegroundTicker();
         unregisterTimeReceiver();
+        dataSource.onForegroundPause();
         dataSource.setListener(null);
         if (activeController != null) {
             activeController.onPause();
@@ -402,13 +414,14 @@ public final class MainActivity extends Activity {
 
     private void renderActiveScreen(boolean forceAttach) {
         long nowUtc = clock.nowUtcMillis();
-        LaunchSnapshot snapshot = dataSource.currentSnapshot();
+        RepositoryState state = dataSource.currentState();
+        LaunchSnapshot snapshot = state.getSnapshot();
         updateClockHeader(nowUtc);
-        updateFooter(snapshot, nowUtc);
+        updateFooter(state, nowUtc);
 
         Destination destination = router.getCurrentDestination();
         if (destination == Destination.MISSION_DETAIL) {
-            Launch liveRecord = snapshot.findById(router.getSelectedLaunchId());
+            Launch liveRecord = snapshot != null ? snapshot.findById(router.getSelectedLaunchId()) : null;
             Launch toShow = liveRecord != null ? liveRecord : router.getLastKnownSelectedLaunch();
             if (toShow == null) {
                 router.navigateBack();
@@ -442,7 +455,7 @@ public final class MainActivity extends Activity {
                 dashboardController.setInitialState(
                         router.getSelectedLaunchId(), router.getDashboardScrollY());
             }
-            dashboardController.renderFull(snapshot, nowUtc);
+            dashboardController.renderFull(state, nowUtc);
             syncApi33BackCallback();
         }
     }
@@ -471,10 +484,22 @@ public final class MainActivity extends Activity {
         headerClockDate.setText(TimeFormatter.formatClockDateUk(nowUtc));
     }
 
-    private void updateFooter(LaunchSnapshot snapshot, long nowUtc) {
+    private void updateFooter(RepositoryState state, long nowUtc) {
+        LaunchSnapshot snapshot = state != null ? state.getSnapshot() : null;
         DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
         boolean synthetic = snapshot != null && snapshot.isSynthetic();
         footerSyntheticBadge.setVisibility(synthetic ? View.VISIBLE : View.GONE);
+
+        boolean refreshing = state != null && state.isRefreshing();
+        footerRefreshButton.setEnabled(!refreshing);
+        footerRefreshButton.setText(refreshing ? R.string.refreshing_action : R.string.refresh_action);
+
+        if (state != null && state.isNoCacheError()) {
+            footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot_danger);
+            footerCondition.setText(R.string.footer_condition_error);
+            footerUpdated.setText(state.getErrorMessage() != null ? state.getErrorMessage() : "");
+            return;
+        }
 
         if (eval.getDisplayCategory() == DisplayCategory.LOADING) {
             footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot_neutral);
@@ -482,22 +507,38 @@ public final class MainActivity extends Activity {
             footerUpdated.setText("");
             return;
         }
+
         if (eval.isClockBad()) {
             footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot_danger);
             footerCondition.setText(R.string.footer_condition_clock);
+        } else if (state != null && state.isOffline()) {
+            footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot_warn);
+            footerCondition.setText(R.string.footer_condition_offline_cached);
+        } else if (refreshing) {
+            footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot_neutral);
+            footerCondition.setText(R.string.footer_condition_refreshing);
         } else if (eval.isStale()) {
             footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot_warn);
             footerCondition.setText(R.string.footer_condition_stale);
+        } else if (state != null && (state.isRateLimited() || state.getErrorMessage() != null)) {
+            footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot_warn);
+            footerCondition.setText(R.string.footer_condition_fresh);
         } else {
             footerStatusDot.setBackgroundResource(R.drawable.bg_status_dot);
             footerCondition.setText(R.string.footer_condition_fresh);
         }
 
-        if (snapshot != null) {
+        if (snapshot != null && (state == null || state.hasCache())) {
             String checkedTime = TimeFormatter.formatClockTimeUk(snapshot.getFetchedAtUtc());
             long ageMin = eval.getSnapshotAgeMinutes();
-            footerUpdated.setText(String.format(
-                    Locale.UK, "Last update %s UK · %dm ago", checkedTime, ageMin));
+            String ageText = String.format(
+                    Locale.UK, "Last update %s UK · %dm ago", checkedTime, ageMin);
+            if (state != null && !state.isOffline() && state.getErrorMessage() != null) {
+                footerUpdated.setText(getString(
+                        R.string.footer_updated_with_notice, ageText, state.getErrorMessage()));
+            } else {
+                footerUpdated.setText(ageText);
+            }
         } else {
             footerUpdated.setText("");
         }
@@ -520,6 +561,7 @@ public final class MainActivity extends Activity {
         executors.removeMainCallbacks(tickerRunnable);
     }
 
+    @SuppressWarnings("deprecation")
     private void registerTimeReceiver() {
         if (timeReceiverRegistered) {
             return;
@@ -528,6 +570,7 @@ public final class MainActivity extends Activity {
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         filter.addAction(Intent.ACTION_DATE_CHANGED);
+        filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(timeChangeReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {

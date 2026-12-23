@@ -12,11 +12,13 @@ import com.apogee.dashboard.core.diagnostics.DiagnosticsBridge;
 import com.apogee.dashboard.core.domain.Clock;
 import com.apogee.dashboard.core.domain.LaunchDataSource;
 import com.apogee.dashboard.core.platform.AppExecutors;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Debug-only implementation of DiagnosticsBridge loaded via reflection in DEBUG builds only.
- * Provides synthetic fixture scenario controls and the opt-in LL2 HTTPS TLS probe.
+ * Defaults to live LaunchRepository; provides opt-in synthetic scenario preview and LL2 TLS probe.
  */
 public final class DebugDiagnosticsBridge implements DiagnosticsBridge {
     private SyntheticFixtureDataSource dataSource;
@@ -32,9 +34,9 @@ public final class DebugDiagnosticsBridge implements DiagnosticsBridge {
     }
 
     @Override
-    public LaunchDataSource createDataSource(Clock clock) {
+    public LaunchDataSource wrapDataSource(LaunchDataSource liveDataSource, Clock clock) {
         if (dataSource == null) {
-            dataSource = new SyntheticFixtureDataSource(clock);
+            dataSource = new SyntheticFixtureDataSource(liveDataSource, clock);
         }
         return dataSource;
     }
@@ -97,10 +99,15 @@ public final class DebugDiagnosticsBridge implements DiagnosticsBridge {
             final LinearLayout container,
             final Runnable onScenarioChanged) {
         container.removeAllViews();
-        String active = dataSource != null ? dataSource.getActiveScenarioId() : "";
+        String active = dataSource != null ? dataSource.getActiveMode() : SyntheticFixtureDataSource.MODE_LIVE;
         int gapPx = context.getResources().getDimensionPixelSize(R.dimen.space_2);
 
-        for (final SyntheticFixtureCatalog.ScenarioDescriptor scenario : SyntheticFixtureCatalog.allScenarios()) {
+        List<SyntheticFixtureCatalog.ScenarioDescriptor> options = new ArrayList<>();
+        options.add(new SyntheticFixtureCatalog.ScenarioDescriptor(
+                SyntheticFixtureDataSource.MODE_LIVE, "Live Launch Library 2 (Cache-first)"));
+        options.addAll(SyntheticFixtureCatalog.allScenarios());
+
+        for (final SyntheticFixtureCatalog.ScenarioDescriptor scenario : options) {
             boolean selected = scenario.id.equals(active);
             Button button = new Button(context);
             button.setText(scenario.label);
@@ -121,7 +128,7 @@ public final class DebugDiagnosticsBridge implements DiagnosticsBridge {
                 @Override
                 public void onClick(View v) {
                     if (dataSource != null) {
-                        dataSource.selectScenario(scenario.id);
+                        dataSource.selectMode(scenario.id);
                     }
                     renderScenarioButtons(context, container, onScenarioChanged);
                     if (onScenarioChanged != null) {

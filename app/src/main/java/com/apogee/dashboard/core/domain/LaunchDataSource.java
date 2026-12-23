@@ -1,14 +1,21 @@
 package com.apogee.dashboard.core.domain;
 
 /**
- * Minimal repository seam separating UI controllers from future B03/B04 live cache & LL2 adapter.
+ * Authoritative launch data source contract connecting UI controllers to LaunchRepository
+ * (or opt-in debug fixture override in DEBUG builds only).
  */
 public interface LaunchDataSource {
     interface Listener {
-        void onSnapshotChanged(LaunchSnapshot snapshot);
+        void onStateChanged(RepositoryState state);
     }
 
+    RepositoryState currentState();
+
     LaunchSnapshot currentSnapshot();
+
+    void onForegroundResume();
+
+    void onForegroundPause();
 
     void requestRefresh();
 

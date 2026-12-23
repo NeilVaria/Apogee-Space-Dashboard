@@ -1,0 +1,7 @@
+{
+  "count": 2,
+  "results": [
+    { "id": "", "name": "Missing ID" },
+    { "id": "valid-id", "name": "   " }
+  ]
+}

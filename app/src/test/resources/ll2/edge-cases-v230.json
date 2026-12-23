@@ -1,0 +1,37 @@
+{
+  "count": 5,
+  "results": [
+    {
+      "id": "   ",
+      "name": "Blank ID Should Be Skipped"
+    },
+    {
+      "id": "dup-id-1",
+      "name": "First Valid Duplicate Winner",
+      "net": "not-a-valid-timestamp",
+      "net_precision": { "id": 1, "name": "Minute" },
+      "window_start": "2026-12-25T14:00:00Z",
+      "window_end": "2026-12-25T12:00:00Z",
+      "status": { "id": 99, "name": "Future Unknown Status", "abbrev": "UNK" },
+      "last_updated": "invalid-date",
+      "launch_service_provider": null,
+      "rocket": null,
+      "mission": null,
+      "pad": null
+    },
+    {
+      "id": "dup-id-1",
+      "name": "Second Duplicate Should Be Dropped",
+      "net": "2026-12-25T10:00:00Z",
+      "net_precision": { "id": 1 },
+      "status": { "id": 1, "name": "Go for Launch" }
+    },
+    {
+      "id": "unknown-precision-2",
+      "name": "Unknown Precision Record",
+      "net": "2026-12-26T10:00:00Z",
+      "net_precision": { "id": 999, "name": "Unrecognized" },
+      "status": { "id": 9, "name": "Payload Deployed" }
+    }
+  ]
+}

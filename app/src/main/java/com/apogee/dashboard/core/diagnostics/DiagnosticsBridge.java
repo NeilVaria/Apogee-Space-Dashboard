@@ -7,13 +7,13 @@ import com.apogee.dashboard.core.platform.AppExecutors;
 
 /**
  * Clean isolation seam between production app code and debug-only fixtures/diagnostics.
- * Release builds receive DiagnosticsBridge.NoOp; synthetic fixtures, scenario controls,
- * and the opt-in LL2 HTTPS TLS probe live exclusively under app/src/debug.
+ * Release builds receive DiagnosticsBridge.NoOp (identity wrapper around LaunchRepository);
+ * opt-in synthetic scenarios and the LL2 probe live exclusively under app/src/debug.
  */
 public interface DiagnosticsBridge {
     boolean isEnabled();
 
-    LaunchDataSource createDataSource(Clock clock);
+    LaunchDataSource wrapDataSource(LaunchDataSource liveDataSource, Clock clock);
 
     void attachSettingsDiagnostics(
             ViewGroup debugSlot,
@@ -32,27 +32,8 @@ public interface DiagnosticsBridge {
         }
 
         @Override
-        public LaunchDataSource createDataSource(final Clock clock) {
-            return new LaunchDataSource() {
-                private Listener listener;
-
-                @Override
-                public com.apogee.dashboard.core.domain.LaunchSnapshot currentSnapshot() {
-                    return com.apogee.dashboard.core.domain.LaunchSnapshot.emptyNoCache(clock.nowUtcMillis());
-                }
-
-                @Override
-                public void requestRefresh() {
-                    if (listener != null) {
-                        listener.onSnapshotChanged(currentSnapshot());
-                    }
-                }
-
-                @Override
-                public void setListener(Listener listener) {
-                    this.listener = listener;
-                }
-            };
+        public LaunchDataSource wrapDataSource(LaunchDataSource liveDataSource, Clock clock) {
+            return liveDataSource;
         }
 
         @Override
