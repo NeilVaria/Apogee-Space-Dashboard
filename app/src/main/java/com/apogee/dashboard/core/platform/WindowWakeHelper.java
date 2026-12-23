@@ -4,17 +4,22 @@ import android.view.Window;
 import android.view.WindowManager;
 
 /**
- * Manages foreground-only FLAG_KEEP_SCREEN_ON and app-window-only night dimming (R07, R08).
- * Restores normal display timeout and system brightness whenever APOGEE leaves foreground.
+ * Manages foreground-only FLAG_KEEP_SCREEN_ON and app-window-only brightness presets (R07, R08).
+ * Restores normal display timeout and system brightness whenever APOGEE leaves foreground or exits.
  */
 public final class WindowWakeHelper {
-    private static final float NIGHT_DIM_WINDOW_BRIGHTNESS = 0.22f;
-
     private WindowWakeHelper() {
     }
 
+    public static float targetWindowBrightness(DisplayBrightnessPreset preset) {
+        if (preset == null || preset == DisplayBrightnessPreset.NORMAL) {
+            return WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        }
+        return preset.getWindowBrightness();
+    }
+
     public static void applyForegroundWindowState(
-            Window window, boolean keepAwake, boolean nightDim) {
+            Window window, boolean keepAwake, DisplayBrightnessPreset preset) {
         if (window == null) {
             return;
         }
@@ -24,9 +29,7 @@ public final class WindowWakeHelper {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         WindowManager.LayoutParams params = window.getAttributes();
-        float targetBrightness = nightDim
-                ? NIGHT_DIM_WINDOW_BRIGHTNESS
-                : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        float targetBrightness = targetWindowBrightness(preset);
         if (params.screenBrightness != targetBrightness) {
             params.screenBrightness = targetBrightness;
             window.setAttributes(params);

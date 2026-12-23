@@ -29,18 +29,22 @@ import com.apogee.dashboard.core.navigation.Destination;
 import com.apogee.dashboard.core.navigation.ScreenController;
 import com.apogee.dashboard.core.navigation.ScreenRouter;
 import com.apogee.dashboard.core.platform.AppExecutors;
+import com.apogee.dashboard.core.platform.DisplayBrightnessPreset;
 import com.apogee.dashboard.core.platform.DisplayPreferences;
+import com.apogee.dashboard.core.platform.ForegroundTicker;
 import com.apogee.dashboard.core.platform.FullscreenHelper;
 import com.apogee.dashboard.core.platform.WindowWakeHelper;
 import com.apogee.dashboard.feature.dashboard.DashboardController;
 import com.apogee.dashboard.feature.detail.MissionDetailController;
+import com.apogee.dashboard.feature.focus.LaunchFocusController;
 import com.apogee.dashboard.feature.settings.SettingsOverlayController;
 import java.util.Locale;
 
 /**
- * Single landscape Activity hosting APOGEE's native Java/XML Views screens.
- * Owns immersive fullscreen, foreground-only keep-screen-awake, app-window night dimming,
- * monotonic 1 Hz foreground ticking, and state restoration across recreation.
+ * Single landscape Activity hosting APOGEE's native Java/XML Views screens (S01–S04).
+ * Owns persistent immersive fullscreen, foreground-only keep-screen-awake, app-window brightness
+ * presets, Launch Focus lifecycle routing (R10/T16), generation-guarded 1 Hz foreground ticking
+ * (T10), and clean state restoration across recreation and explicit exit.
  */
 public final class MainActivity extends Activity {
     private static final String TAG = "ApogeeMain";
@@ -49,12 +53,15 @@ public final class MainActivity extends Activity {
     private static final String STATE_SCROLL_Y = "scroll_y";
     private static final String STATE_SETTINGS_OPEN = "settings_open";
     private static final String STATE_IMMERSIVE = "immersive";
+    private static final String STATE_SUPPRESSED_FOCUS_ID = "suppressed_focus_id";
+    private static final String STATE_ACTIVE_FOCUS_ID = "active_focus_id";
 
     private Clock clock;
     private AppExecutors executors;
     private DisplayPreferences displayPreferences;
     private LaunchDataSource dataSource;
     private ScreenRouter router;
+    private ForegroundTicker foregroundTicker;
 
     private TextView headerClockTime;
     private TextView headerClockDate;
@@ -67,6 +74,7 @@ public final class MainActivity extends Activity {
     private FrameLayout settingsOverlayContainer;
 
     private DashboardController dashboardController;
+    private LaunchFocusController focusController;
     private MissionDetailController detailController;
     private SettingsOverlayController settingsController;
     private ScreenController activeController;
@@ -74,44 +82,9 @@ public final class MainActivity extends Activity {
     private boolean immersiveEnabled = true;
     private boolean isResumed;
     private boolean timeReceiverRegistered;
+    private String lastRenderedSettingsZone;
     private Object api33BackCallback;
     private boolean api33BackRegistered;
-
-    private final Runnable tickerRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (!isResumed) {
-                return;
-            }
-            long nowUtc = clock.nowUtcMillis();
-            updateClockHeader(nowUtc);
-            RepositoryState state = dataSource.currentState();
-            updateFooter(state, nowUtc);
-            if (router.getCurrentDestination() == Destination.DASHBOARD
-                    && dashboardController != null) {
-                dashboardController.onTick(state, nowUtc);
-            } else if (router.getCurrentDestination() == Destination.MISSION_DETAIL
-                    && detailController != null) {
-                LaunchSnapshot snapshot = state.getSnapshot();
-                Launch liveRecord = snapshot != null
-                        ? snapshot.findById(router.getSelectedLaunchId())
-                        : null;
-                Launch toShow = liveRecord != null
-                        ? liveRecord
-                        : router.getLastKnownSelectedLaunch();
-                if (toShow != null) {
-                    DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
-                    detailController.onTick(
-                            toShow,
-                            liveRecord == null,
-                            router.getDetailChangeSummary(),
-                            eval,
-                            nowUtc);
-                }
-            }
-            scheduleNextSecondTick(nowUtc);
-        }
-    };
 
     private final BroadcastReceiver timeChangeReceiver = new BroadcastReceiver() {
         @Override
@@ -120,13 +93,22 @@ public final class MainActivity extends Activity {
             if (!isResumed) {
                 return;
             }
-            if (intent != null && ConnectivityManager.CONNECTIVITY_ACTION.equals(intent.getAction())) {
+            String action = intent != null ? intent.getAction() : null;
+            if (ConnectivityManager.CONNECTIVITY_ACTION.equals(action)) {
                 if (isInitialStickyBroadcast()) {
                     return;
                 }
                 dataSource.onForegroundResume();
+            } else if (Intent.ACTION_TIME_CHANGED.equals(action)
+                    || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                    || Intent.ACTION_DATE_CHANGED.equals(action)) {
+                Log.i(TAG, "System time/timezone event received: " + action);
+                if (foregroundTicker != null) {
+                    foregroundTicker.reschedule();
+                }
             }
             renderActiveScreen(true);
+            syncSettingsOverlay();
         }
     };
 
@@ -138,6 +120,9 @@ public final class MainActivity extends Activity {
                 public void run() {
                     if (!isFinishing()) {
                         renderActiveScreen(true);
+                        if (router.isSettingsOpen()) {
+                            syncSettingsOverlay();
+                        }
                     }
                 }
             });
@@ -164,12 +149,33 @@ public final class MainActivity extends Activity {
         displayPreferences = app.getDisplayPreferences();
         dataSource = app.getLaunchDataSource();
         router = app.getScreenRouter();
+        foregroundTicker = new ForegroundTicker(
+                clock,
+                new ForegroundTicker.Scheduler() {
+                    @Override
+                    public void postDelayed(Runnable task, long delayMillis) {
+                        executors.postMainDelayed(task, delayMillis);
+                    }
+
+                    @Override
+                    public void cancel(Runnable task) {
+                        executors.removeMainCallbacks(task);
+                    }
+                },
+                new ForegroundTicker.TickListener() {
+                    @Override
+                    public void onTick(long nowUtc) {
+                        handleForegroundTick(nowUtc);
+                    }
+                });
 
         setContentView(R.layout.activity_main);
         bindChromeViews();
         initControllers(app);
 
-        if (savedInstanceState != null) {
+        immersiveEnabled = displayPreferences.isImmersiveEnabled();
+        boolean restored = savedInstanceState != null;
+        if (restored) {
             String destName = savedInstanceState.getString(STATE_DESTINATION);
             Destination restoredDest = Destination.DASHBOARD;
             if (destName != null) {
@@ -182,14 +188,68 @@ public final class MainActivity extends Activity {
                     restoredDest,
                     savedInstanceState.getString(STATE_SELECTED_ID),
                     savedInstanceState.getInt(STATE_SCROLL_Y, 0),
-                    savedInstanceState.getBoolean(STATE_SETTINGS_OPEN, false));
-            immersiveEnabled = savedInstanceState.getBoolean(STATE_IMMERSIVE, true);
+                    savedInstanceState.getBoolean(STATE_SETTINGS_OPEN, false),
+                    savedInstanceState.getString(STATE_SUPPRESSED_FOCUS_ID),
+                    savedInstanceState.getString(STATE_ACTIVE_FOCUS_ID));
+            immersiveEnabled = savedInstanceState.getBoolean(STATE_IMMERSIVE, immersiveEnabled);
         }
 
         renderActiveScreen(true);
         syncSettingsOverlay();
-        Log.i(TAG, "MainActivity created (sdk=" + android.os.Build.VERSION.SDK_INT
-                + ", fontScale=" + getResources().getConfiguration().fontScale + ")");
+        Log.i(TAG, "MainActivity created (sdk=" + Build.VERSION.SDK_INT
+                + ", restored=" + restored
+                + ", dest=" + router.getCurrentDestination().name()
+                + ", scrollY=" + router.getDashboardScrollY()
+                + ", suppressedFocus=" + router.getSuppressedFocusLaunchId()
+                + ", fontScale=" + getResources().getConfiguration().fontScale
+                + ", keepAwake=" + displayPreferences.isKeepScreenAwake()
+                + ", brightness=" + displayPreferences.getBrightnessPreset().getPrefKey()
+                + ", immersive=" + immersiveEnabled + ")");
+    }
+
+    private void handleForegroundTick(long nowUtc) {
+        if (!isResumed) {
+            return;
+        }
+        updateClockHeader(nowUtc);
+        RepositoryState state = dataSource.currentState();
+        updateFooter(state, nowUtc);
+        LaunchSnapshot snapshot = state.getSnapshot();
+        DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
+
+        int liveScrollY = getLiveDashboardScrollY();
+        if (router.syncFocusEligibility(eval, liveScrollY)) {
+            renderActiveScreen(true);
+        } else if (router.getCurrentDestination() == Destination.DASHBOARD
+                && dashboardController != null) {
+            dashboardController.onTick(state, nowUtc);
+        } else if (router.getCurrentDestination() == Destination.LAUNCH_FOCUS
+                && focusController != null) {
+            focusController.onTick(snapshot, eval, nowUtc);
+        } else if (router.getCurrentDestination() == Destination.MISSION_DETAIL
+                && detailController != null) {
+            Launch liveRecord = snapshot != null
+                    ? snapshot.findById(router.getSelectedLaunchId())
+                    : null;
+            Launch toShow = liveRecord != null
+                    ? liveRecord
+                    : router.getLastKnownSelectedLaunch();
+            if (toShow != null) {
+                detailController.onTick(
+                        toShow,
+                        liveRecord == null,
+                        router.getDetailChangeSummary(),
+                        eval,
+                        nowUtc);
+            }
+        }
+
+        if (router.isSettingsOpen()) {
+            String currentZone = TimeFormatter.formatUkZoneDisplay(nowUtc);
+            if (!currentZone.equals(lastRenderedSettingsZone)) {
+                syncSettingsOverlay();
+            }
+        }
     }
 
     private void bindChromeViews() {
@@ -213,6 +273,8 @@ public final class MainActivity extends Activity {
                     router.setSettingsOpen(false);
                     if (router.getCurrentDestination() == Destination.MISSION_DETAIL) {
                         router.navigateBack();
+                    } else if (router.getCurrentDestination() == Destination.LAUNCH_FOCUS) {
+                        router.dismissLaunchFocus();
                     }
                     syncSettingsOverlay();
                     renderActiveScreen(true);
@@ -223,8 +285,12 @@ public final class MainActivity extends Activity {
         settingsButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                router.setSettingsOpen(!router.isSettingsOpen());
+                boolean nextOpen = !router.isSettingsOpen();
+                router.setSettingsOpen(nextOpen);
                 syncSettingsOverlay();
+                if (!nextOpen) {
+                    renderActiveScreen(false);
+                }
             }
         });
 
@@ -246,8 +312,30 @@ public final class MainActivity extends Activity {
             }
 
             @Override
+            public void onLaunchFocusRequested(Launch launch, int currentScrollY) {
+                if (launch != null) {
+                    router.enterLaunchFocus(launch.getId(), currentScrollY);
+                    renderActiveScreen(true);
+                }
+            }
+
+            @Override
             public void onRefreshRequested() {
                 dataSource.requestRefresh();
+            }
+        });
+
+        focusController = new LaunchFocusController(new LaunchFocusController.Callbacks() {
+            @Override
+            public void onReturnToDashboard() {
+                router.dismissLaunchFocus();
+                renderActiveScreen(true);
+            }
+
+            @Override
+            public void onMissionDetailsRequested(Launch launch) {
+                router.openMissionDetail(launch);
+                renderActiveScreen(true);
             }
         });
 
@@ -266,6 +354,7 @@ public final class MainActivity extends Activity {
                     public void onCloseRequested() {
                         router.setSettingsOpen(false);
                         syncSettingsOverlay();
+                        renderActiveScreen(false);
                     }
 
                     @Override
@@ -278,16 +367,23 @@ public final class MainActivity extends Activity {
                     }
 
                     @Override
-                    public void onToggleNightDim() {
-                        boolean next = !displayPreferences.isNightDimEnabled();
-                        displayPreferences.setNightDimEnabled(next);
+                    public void onSelectBrightnessPreset(DisplayBrightnessPreset preset) {
+                        displayPreferences.setBrightnessPreset(preset);
                         applyWindowPolicies();
+                        syncSettingsOverlay();
+                        Log.i(TAG, "App-window brightness preset set: " + preset.getPrefKey());
+                    }
+
+                    @Override
+                    public void onRefreshRequested() {
+                        dataSource.requestRefresh();
                         syncSettingsOverlay();
                     }
 
                     @Override
                     public void onToggleFullscreen() {
                         immersiveEnabled = !immersiveEnabled;
+                        displayPreferences.setImmersiveEnabled(immersiveEnabled);
                         FullscreenHelper.applyImmersive(getWindow(), immersiveEnabled);
                         syncSettingsOverlay();
                         Log.i(TAG, "Immersive fullscreen toggled: " + immersiveEnabled);
@@ -327,25 +423,27 @@ public final class MainActivity extends Activity {
             activeController.onResume();
         }
         renderActiveScreen(true);
-        startForegroundTicker();
+        if (router.isSettingsOpen()) {
+            syncSettingsOverlay();
+        }
+        foregroundTicker.start();
         Log.i(TAG, "MainActivity resumed (keepAwake=" + displayPreferences.isKeepScreenAwake()
+                + ", brightness=" + displayPreferences.getBrightnessPreset().getPrefKey()
                 + ", immersive=" + immersiveEnabled + ")");
     }
 
     @Override
     protected void onPause() {
         isResumed = false;
-        stopForegroundTicker();
+        foregroundTicker.stop();
         unregisterTimeReceiver();
         dataSource.onForegroundPause();
         dataSource.setListener(null);
         if (activeController != null) {
             activeController.onPause();
         }
-        if (!isFinishing()
-                && router.getCurrentDestination() == Destination.DASHBOARD
-                && dashboardController != null) {
-            router.setDashboardScrollY(dashboardController.getCurrentScrollY());
+        if (!isFinishing()) {
+            captureDashboardScrollIfActive();
         }
         // Release keep-screen-awake and app-window brightness override immediately on leaving foreground.
         WindowWakeHelper.releaseWindowOverrides(getWindow());
@@ -356,29 +454,33 @@ public final class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
+        if (hasFocus && isResumed) {
             FullscreenHelper.applyImmersive(getWindow(), immersiveEnabled);
+            applyWindowPolicies();
         }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (!isFinishing()
-                && router.getCurrentDestination() == Destination.DASHBOARD
-                && dashboardController != null) {
-            router.setDashboardScrollY(dashboardController.getCurrentScrollY());
+        if (!isFinishing()) {
+            captureDashboardScrollIfActive();
         }
         outState.putString(STATE_DESTINATION, router.getCurrentDestination().name());
         outState.putString(STATE_SELECTED_ID, router.getSelectedLaunchId());
         outState.putInt(STATE_SCROLL_Y, router.getDashboardScrollY());
         outState.putBoolean(STATE_SETTINGS_OPEN, router.isSettingsOpen());
         outState.putBoolean(STATE_IMMERSIVE, immersiveEnabled);
+        outState.putString(STATE_SUPPRESSED_FOCUS_ID, router.getSuppressedFocusLaunchId());
+        outState.putString(STATE_ACTIVE_FOCUS_ID, router.getActiveFocusLaunchId());
     }
 
     @Override
     protected void onDestroy() {
-        stopForegroundTicker();
+        if (foregroundTicker != null) {
+            foregroundTicker.stop();
+        }
+        unregisterTimeReceiver();
         unregisterApi33BackCallback();
         if (activeController != null) {
             activeController.detach();
@@ -394,8 +496,10 @@ public final class MainActivity extends Activity {
         if (handleInternalBack()) {
             return;
         }
+        Log.i(TAG, "User exited APOGEE via Back navigation");
         router.resetToDashboard();
         WindowWakeHelper.releaseWindowOverrides(getWindow());
+        FullscreenHelper.applyImmersive(getWindow(), false);
         super.onBackPressed();
     }
 
@@ -409,12 +513,26 @@ public final class MainActivity extends Activity {
         return false;
     }
 
+    private int getLiveDashboardScrollY() {
+        if (activeController == dashboardController && dashboardController != null) {
+            return dashboardController.getCurrentScrollY();
+        }
+        return -1;
+    }
+
+    private void captureDashboardScrollIfActive() {
+        int liveScrollY = getLiveDashboardScrollY();
+        if (liveScrollY >= 0) {
+            router.setDashboardScrollY(liveScrollY);
+        }
+    }
+
     private void syncApi33BackCallback() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return;
         }
         boolean shouldIntercept = router.isSettingsOpen()
-                || router.getCurrentDestination() == Destination.MISSION_DETAIL;
+                || router.getCurrentDestination() != Destination.DASHBOARD;
         if (shouldIntercept && !api33BackRegistered) {
             OnBackInvokedCallback callback = new OnBackInvokedCallback() {
                 @Override
@@ -446,10 +564,14 @@ public final class MainActivity extends Activity {
         long nowUtc = clock.nowUtcMillis();
         RepositoryState state = dataSource.currentState();
         LaunchSnapshot snapshot = state.getSnapshot();
+        DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
         updateClockHeader(nowUtc);
         updateFooter(state, nowUtc);
 
+        int liveScrollY = getLiveDashboardScrollY();
+        router.syncFocusEligibility(eval, liveScrollY);
         Destination destination = router.getCurrentDestination();
+
         if (destination == Destination.MISSION_DETAIL) {
             Launch liveRecord = snapshot != null ? snapshot.findById(router.getSelectedLaunchId()) : null;
             if (liveRecord != null) {
@@ -458,10 +580,12 @@ public final class MainActivity extends Activity {
             Launch toShow = liveRecord != null ? liveRecord : router.getLastKnownSelectedLaunch();
             if (toShow == null) {
                 router.navigateBack();
-                destination = Destination.DASHBOARD;
+                router.syncFocusEligibility(eval, getLiveDashboardScrollY());
+                destination = router.getCurrentDestination();
             } else {
                 if (activeController != detailController || forceAttach) {
                     if (activeController != null && activeController != detailController) {
+                        captureDashboardScrollIfActive();
                         activeController.detach();
                     }
                     if (activeController != detailController) {
@@ -469,43 +593,63 @@ public final class MainActivity extends Activity {
                         activeController = detailController;
                     }
                 }
-                DashboardEvaluation eval = LaunchSelector.evaluate(snapshot, nowUtc);
-                detailController.bind(
-                        toShow,
-                        liveRecord == null,
-                        router.getDetailChangeSummary(),
-                        eval,
-                        nowUtc);
+                if (detailController != null) {
+                    detailController.bind(
+                            toShow,
+                            liveRecord == null,
+                            router.getDetailChangeSummary(),
+                            eval,
+                            nowUtc);
+                }
                 syncApi33BackCallback();
                 return;
             }
         }
 
-        if (destination == Destination.DASHBOARD) {
-            if (activeController != dashboardController) {
+        if (destination == Destination.LAUNCH_FOCUS && eval.isFocusEligible() && eval.getFeatured() != null) {
+            if (activeController != focusController) {
                 if (activeController != null) {
+                    captureDashboardScrollIfActive();
                     activeController.detach();
                 }
-                dashboardController.setInitialState(
-                        router.getSelectedLaunchId(), router.getDashboardScrollY());
-                dashboardController.attach(contentContainer);
-                activeController = dashboardController;
-            } else {
-                dashboardController.updateHighlightedLaunch(router.getSelectedLaunchId());
+                focusController.attach(contentContainer);
+                activeController = focusController;
             }
-            dashboardController.renderFull(state, nowUtc);
+            focusController.renderFull(snapshot, eval, nowUtc);
             syncApi33BackCallback();
+            return;
         }
+
+        if (activeController != dashboardController) {
+            if (activeController != null) {
+                activeController.detach();
+            }
+            dashboardController.setInitialState(
+                    router.getSelectedLaunchId(), router.getDashboardScrollY());
+            dashboardController.attach(contentContainer);
+            activeController = dashboardController;
+        } else {
+            dashboardController.updateHighlightedLaunch(router.getSelectedLaunchId());
+        }
+        dashboardController.renderFull(state, nowUtc);
+        syncApi33BackCallback();
     }
 
     private void syncSettingsOverlay() {
         boolean open = router.isSettingsOpen();
         settingsOverlayContainer.setVisibility(open ? View.VISIBLE : View.GONE);
         if (open) {
+            RepositoryState state = dataSource.currentState();
+            boolean refreshing = state != null && state.isRefreshing();
+            String zoneLabel = TimeFormatter.formatUkZoneDisplay(clock.nowUtcMillis());
+            lastRenderedSettingsZone = zoneLabel;
             settingsController.renderState(
                     displayPreferences.isKeepScreenAwake(),
-                    displayPreferences.isNightDimEnabled(),
-                    immersiveEnabled);
+                    displayPreferences.getBrightnessPreset(),
+                    immersiveEnabled,
+                    refreshing,
+                    zoneLabel,
+                    BuildConfig.VERSION_NAME);
         }
         syncApi33BackCallback();
     }
@@ -514,7 +658,7 @@ public final class MainActivity extends Activity {
         WindowWakeHelper.applyForegroundWindowState(
                 getWindow(),
                 displayPreferences.isKeepScreenAwake(),
-                displayPreferences.isNightDimEnabled());
+                displayPreferences.getBrightnessPreset());
     }
 
     private void updateClockHeader(long nowUtc) {
@@ -582,23 +726,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void startForegroundTicker() {
-        stopForegroundTicker();
-        scheduleNextSecondTick(clock.nowUtcMillis());
-    }
-
-    private void scheduleNextSecondTick(long nowUtc) {
-        long delayMs = 1_000L - (nowUtc % 1_000L);
-        if (delayMs < 100L) {
-            delayMs += 1_000L;
-        }
-        executors.postMainDelayed(tickerRunnable, delayMs);
-    }
-
-    private void stopForegroundTicker() {
-        executors.removeMainCallbacks(tickerRunnable);
-    }
-
     @SuppressWarnings("deprecation")
     private void registerTimeReceiver() {
         if (timeReceiverRegistered) {
@@ -609,7 +736,7 @@ public final class MainActivity extends Activity {
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         filter.addAction(Intent.ACTION_DATE_CHANGED);
         filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(timeChangeReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(timeChangeReceiver, filter);

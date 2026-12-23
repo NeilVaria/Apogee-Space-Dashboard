@@ -166,4 +166,10 @@ public final class TimeFormatterTest {
                         && spanStr.contains("15 Jul · 23:30 UTC")
                         && spanStr.contains("16 Jul · 00:30 UTC"));
     }
+
+    @Test
+    public void reportsExplicitGmtAndBstZoneLabelsAcrossDst() {
+        assertEquals("Europe/London (GMT)", TimeFormatter.formatUkZoneDisplay(WINTER_UTC));
+        assertEquals("Europe/London (BST)", TimeFormatter.formatUkZoneDisplay(SUMMER_UTC));
+    }
 }

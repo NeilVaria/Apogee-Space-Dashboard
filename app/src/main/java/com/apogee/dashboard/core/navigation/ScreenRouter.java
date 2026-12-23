@@ -1,12 +1,13 @@
 package com.apogee.dashboard.core.navigation;
 
+import com.apogee.dashboard.core.domain.DashboardEvaluation;
 import com.apogee.dashboard.core.domain.Launch;
 import com.apogee.dashboard.core.domain.LaunchStatus;
 
 /**
  * Pure-Java navigation state holder retaining selection, latest known mission details,
- * factual live-refresh change summaries (R06, T09), and dashboard scroll offset
- * across dashboard <-> mission detail transitions and configuration changes.
+ * factual live-refresh change summaries (R06, T09), Launch Focus auto-entry/suppression (R10, T16),
+ * and dashboard scroll offset across transitions and Activity recreation.
  */
 public final class ScreenRouter {
     private Destination currentDestination = Destination.DASHBOARD;
@@ -16,6 +17,8 @@ public final class ScreenRouter {
     private String detailChangeSummary;
     private int dashboardScrollY;
     private boolean settingsOpen;
+    private String suppressedFocusLaunchId;
+    private String activeFocusLaunchId;
 
     public Destination getCurrentDestination() {
         return currentDestination;
@@ -49,6 +52,18 @@ public final class ScreenRouter {
         this.settingsOpen = open;
     }
 
+    public String getSuppressedFocusLaunchId() {
+        return suppressedFocusLaunchId;
+    }
+
+    public String getActiveFocusLaunchId() {
+        return activeFocusLaunchId;
+    }
+
+    public boolean isFocusSuppressedFor(String launchId) {
+        return launchId != null && launchId.equals(suppressedFocusLaunchId);
+    }
+
     public void openMissionDetail(Launch launch) {
         if (launch == null) {
             return;
@@ -59,6 +74,106 @@ public final class ScreenRouter {
         this.detailChangeSummary = null;
         this.settingsOpen = false;
         this.currentDestination = Destination.MISSION_DETAIL;
+    }
+
+    /**
+     * Explicitly re-enables Launch Focus (S03, R10) for the given eligible launch ID,
+     * clearing any prior manual suppression.
+     */
+    public void enterLaunchFocus(String launchId) {
+        if (launchId == null) {
+            return;
+        }
+        this.suppressedFocusLaunchId = null;
+        this.activeFocusLaunchId = launchId;
+        this.settingsOpen = false;
+        this.currentDestination = Destination.LAUNCH_FOCUS;
+    }
+
+    /**
+     * Explicitly enters Launch Focus while preserving the current dashboard scroll offset (B07-01).
+     */
+    public void enterLaunchFocus(String launchId, int currentDashboardScrollY) {
+        if (launchId == null) {
+            return;
+        }
+        setDashboardScrollY(currentDashboardScrollY);
+        enterLaunchFocus(launchId);
+    }
+
+    /**
+     * Manually exits Launch Focus back to the ambient dashboard and suppresses automatic
+     * re-entry for this same launch until another launch becomes featured or the user
+     * explicitly re-enables focus (S03, R10, T16).
+     */
+    public void dismissLaunchFocus() {
+        if (activeFocusLaunchId != null) {
+            suppressedFocusLaunchId = activeFocusLaunchId;
+        }
+        if (currentDestination == Destination.LAUNCH_FOCUS) {
+            currentDestination = Destination.DASHBOARD;
+        }
+    }
+
+    /**
+     * Evaluates automatic Launch Focus transitions without modifying dashboard scroll offset.
+     */
+    public boolean syncFocusEligibility(DashboardEvaluation eval) {
+        return syncFocusEligibility(eval, -1);
+    }
+
+    /**
+     * Evaluates automatic Launch Focus transitions (R10, T16, B07-01):
+     * - Never auto-navigates away when the user is viewing Mission Detail or Settings.
+     * - Clears prior launch suppression when a different featured launch takes over.
+     * - Immediately exits Launch Focus back to Dashboard if focus eligibility is lost
+     *   (hold, stale, clock warning, passed NET, or empty).
+     * - Enters Launch Focus from Dashboard when focus-eligible and not suppressed for this launch,
+     *   capturing currentDashboardScrollY (when >= 0) so returning to Dashboard restores position.
+     *
+     * @return true if the active destination changed.
+     */
+    public boolean syncFocusEligibility(DashboardEvaluation eval, int currentDashboardScrollY) {
+        Launch featured = eval != null ? eval.getFeatured() : null;
+        String featuredId = featured != null ? featured.getId() : null;
+
+        if (suppressedFocusLaunchId != null
+                && featuredId != null
+                && !suppressedFocusLaunchId.equals(featuredId)) {
+            suppressedFocusLaunchId = null;
+        }
+
+        boolean eligible = eval != null && eval.isFocusEligible() && featuredId != null;
+        if (!eligible) {
+            activeFocusLaunchId = null;
+            if (currentDestination == Destination.LAUNCH_FOCUS) {
+                currentDestination = Destination.DASHBOARD;
+                return true;
+            }
+            return false;
+        }
+
+        if (currentDestination == Destination.MISSION_DETAIL || settingsOpen) {
+            return false;
+        }
+
+        if (currentDestination == Destination.LAUNCH_FOCUS) {
+            activeFocusLaunchId = featuredId;
+            return false;
+        }
+
+        if (currentDestination == Destination.DASHBOARD) {
+            if (featuredId.equals(suppressedFocusLaunchId)) {
+                return false;
+            }
+            if (currentDashboardScrollY >= 0) {
+                setDashboardScrollY(currentDashboardScrollY);
+            }
+            activeFocusLaunchId = featuredId;
+            currentDestination = Destination.LAUNCH_FOCUS;
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -82,11 +197,26 @@ public final class ScreenRouter {
     }
 
     public void restoreSelection(
-            Destination destination, String launchId, int scrollY, boolean settingsOpen) {
+            Destination destination,
+            String launchId,
+            int scrollY,
+            boolean settingsOpen) {
+        restoreSelection(destination, launchId, scrollY, settingsOpen, null, null);
+    }
+
+    public void restoreSelection(
+            Destination destination,
+            String launchId,
+            int scrollY,
+            boolean settingsOpen,
+            String suppressedFocusLaunchId,
+            String activeFocusLaunchId) {
         this.currentDestination = destination != null ? destination : Destination.DASHBOARD;
         this.selectedLaunchId = launchId;
         this.dashboardScrollY = Math.max(0, scrollY);
         this.settingsOpen = settingsOpen;
+        this.suppressedFocusLaunchId = suppressedFocusLaunchId;
+        this.activeFocusLaunchId = activeFocusLaunchId;
     }
 
     /**
@@ -101,10 +231,13 @@ public final class ScreenRouter {
         this.detailChangeSummary = null;
         this.dashboardScrollY = 0;
         this.settingsOpen = false;
+        this.suppressedFocusLaunchId = null;
+        this.activeFocusLaunchId = null;
     }
 
     /**
-     * Handles back navigation cleanly: closes settings overlay first, then returns from detail to dashboard.
+     * Handles back navigation cleanly: closes settings overlay first, then returns from detail
+     * or Launch Focus (respecting suppression) back to dashboard.
      *
      * @return true if navigation was consumed inside APOGEE; false if Activity should handle back normally.
      */
@@ -116,6 +249,10 @@ public final class ScreenRouter {
         if (currentDestination == Destination.MISSION_DETAIL) {
             currentDestination = Destination.DASHBOARD;
             detailChangeSummary = null;
+            return true;
+        }
+        if (currentDestination == Destination.LAUNCH_FOCUS) {
+            dismissLaunchFocus();
             return true;
         }
         return false;

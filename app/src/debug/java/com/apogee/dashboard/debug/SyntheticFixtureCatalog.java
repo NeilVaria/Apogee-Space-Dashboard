@@ -22,6 +22,7 @@ public final class SyntheticFixtureCatalog {
     public static final String SCENARIO_DELAYED = "delayed";
     public static final String SCENARIO_HOLD = "hold";
     public static final String SCENARIO_PASSED_NET = "passed_net";
+    public static final String SCENARIO_LAUNCH_FOCUS = "launch_focus";
     public static final String SCENARIO_LONG_NAMES = "long_names";
 
     private static final long MINUTE = 60_000L;
@@ -50,6 +51,7 @@ public final class SyntheticFixtureCatalog {
                 new ScenarioDescriptor(SCENARIO_DELAYED, "Delayed (+4h tentative)"),
                 new ScenarioDescriptor(SCENARIO_HOLD, "On hold (suspended)"),
                 new ScenarioDescriptor(SCENARIO_PASSED_NET, "Past NET (awaiting)"),
+                new ScenarioDescriptor(SCENARIO_LAUNCH_FOCUS, "T16 Launch focus (<=60m)"),
                 new ScenarioDescriptor(SCENARIO_LONG_NAMES, "T08 Long names (>100ch)")
         );
     }
@@ -128,6 +130,10 @@ public final class SyntheticFixtureCatalog {
             primaryOffset = -2L * MINUTE;
             primaryStatus = LaunchStatus.SCHEDULED;
             primarySourceStatus = "Awaiting Status Update (Synthetic)";
+        } else if (SCENARIO_LAUNCH_FOCUS.equals(scenarioKey)) {
+            primaryOffset = 18L * MINUTE + 35_000L;
+            primaryStatus = LaunchStatus.SCHEDULED;
+            primarySourceStatus = "Go for Launch — T-18m (Synthetic)";
         }
 
         long primaryNet = anchorNowUtc + primaryOffset;

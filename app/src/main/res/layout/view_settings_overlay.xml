@@ -83,38 +83,71 @@
                     android:text="@string/settings_on" />
             </LinearLayout>
 
-            <!-- Night dimming -->
+            <!-- App-window brightness preset (R08, T12) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:gravity="center_vertical"
-                android:minHeight="52dp"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/space_3"
+                android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:paddingRight="@dimen/space_3"
-                    android:text="@string/settings_night_dim"
+                    android:text="@string/settings_brightness_label"
                     android:textColor="@color/apogee_text_primary"
                     android:textSize="@dimen/text_body" />
 
-                <Button
-                    android:id="@+id/settings_night_dim_toggle"
-                    style="@style/ApogeeButtonOutline"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minWidth="84dp"
-                    android:text="@string/settings_off" />
+                    android:layout_marginTop="@dimen/space_2"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/settings_brightness_normal"
+                        style="@style/ApogeeButtonOutline"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:text="@string/settings_brightness_normal" />
+
+                    <View
+                        android:layout_width="@dimen/space_2"
+                        android:layout_height="1dp" />
+
+                    <Button
+                        android:id="@+id/settings_brightness_dim"
+                        style="@style/ApogeeButtonOutline"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:text="@string/settings_brightness_dim" />
+
+                    <View
+                        android:layout_width="@dimen/space_2"
+                        android:layout_height="1dp" />
+
+                    <Button
+                        android:id="@+id/settings_brightness_night"
+                        style="@style/ApogeeButtonOutline"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:text="@string/settings_brightness_night" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Time zone -->
+            <!-- Time zone (live GMT/BST indicator) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
+                android:layout_marginTop="@dimen/space_3"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
                 android:orientation="horizontal">
@@ -123,11 +156,13 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:paddingRight="@dimen/space_2"
                     android:text="@string/settings_timezone"
                     android:textColor="@color/apogee_text_primary"
                     android:textSize="@dimen/text_body" />
 
                 <TextView
+                    android:id="@+id/settings_timezone_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/settings_timezone_value"
@@ -135,6 +170,15 @@
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <!-- Manual refresh using shared repository request budget (S04) -->
+            <Button
+                android:id="@+id/settings_refresh_button"
+                style="@style/ApogeeButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:text="@string/settings_refresh_now" />
 
             <!-- Fullscreen & exit recovery -->
             <LinearLayout
@@ -165,6 +209,15 @@
                     android:textColor="@color/apogee_negative" />
             </LinearLayout>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:lineSpacingMultiplier="1.2"
+                android:text="@string/settings_recovery_note"
+                android:textColor="@color/apogee_text_secondary"
+                android:textSize="12sp" />
+
             <!-- Debug-only slot populated exclusively by app/src/debug in DEBUG builds -->
             <LinearLayout
                 android:id="@+id/settings_debug_slot"
@@ -182,10 +235,10 @@
                 android:background="@color/apogee_divider" />
 
             <TextView
+                android:id="@+id/settings_footer_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:lineSpacingMultiplier="1.2"
-                android:text="@string/settings_footer_note"
                 android:textColor="@color/apogee_text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>

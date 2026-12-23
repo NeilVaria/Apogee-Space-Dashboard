@@ -33,6 +33,8 @@ public final class DashboardController implements ScreenController {
     public interface Callbacks {
         void onMissionSelected(Launch launch, int currentScrollY);
 
+        void onLaunchFocusRequested(Launch launch, int currentScrollY);
+
         void onRefreshRequested();
     }
 
@@ -68,6 +70,7 @@ public final class DashboardController implements ScreenController {
     private TextView heroWhen;
     private TextView heroSite;
     private TextView heroLocation;
+    private Button heroFocusButton;
     private Button heroDetailsButton;
 
     private TextView upcomingCountLabel;
@@ -140,6 +143,7 @@ public final class DashboardController implements ScreenController {
         heroWhen = rootView.findViewById(R.id.hero_when);
         heroSite = rootView.findViewById(R.id.hero_site);
         heroLocation = rootView.findViewById(R.id.hero_location);
+        heroFocusButton = rootView.findViewById(R.id.hero_focus_button);
         heroDetailsButton = rootView.findViewById(R.id.hero_details_button);
 
         applyLargeFontHeroErgonomics(container.getContext());
@@ -403,6 +407,21 @@ public final class DashboardController implements ScreenController {
         };
         heroCard.setOnClickListener(openFeatured);
         heroDetailsButton.setOnClickListener(openFeatured);
+
+        if (heroFocusButton != null) {
+            if (eval.isFocusEligible()) {
+                heroFocusButton.setVisibility(View.VISIBLE);
+                heroFocusButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        callbacks.onLaunchFocusRequested(featured, getCurrentScrollY());
+                    }
+                });
+            } else {
+                heroFocusButton.setVisibility(View.GONE);
+                heroFocusButton.setOnClickListener(null);
+            }
+        }
     }
 
     private void bindCountdownDigits(Long totalSeconds) {
@@ -598,7 +617,8 @@ public final class DashboardController implements ScreenController {
                 : "";
         return fetchedAt + "|" + featuredId + "|" + featuredStatus + "|" + featuredNet + "|"
                 + featuredPrecision + "|" + eval.getDisplayCategory().name() + "|"
-                + eval.isClockBad() + "|" + eval.isStale() + "|" + eval.isVeryStale() + "|"
-                + partial + "|" + eval.getAllCandidates().size() + "|" + banner;
+                + eval.isFocusEligible() + "|" + eval.isClockBad() + "|" + eval.isStale() + "|"
+                + eval.isVeryStale() + "|" + partial + "|" + eval.getAllCandidates().size()
+                + "|" + banner;
     }
 }

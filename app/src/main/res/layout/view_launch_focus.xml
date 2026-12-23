@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calm text-only S03 Launch Focus panel (R10, T16). Scrolls safely on 200% font scale. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_marginLeft="@dimen/space_6"
+    android:layout_marginTop="@dimen/space_3"
+    android:layout_marginRight="@dimen/space_6"
+    android:layout_marginBottom="@dimen/space_3"
+    android:background="@drawable/bg_hero_panel"
+    android:fadeScrollbars="false"
+    android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/space_6"
+            android:paddingTop="@dimen/space_4"
+            android:paddingRight="@dimen/space_6"
+            android:paddingBottom="@dimen/space_4">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/ApogeeTextEyebrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/focus_eyebrow"
+                    android:textColor="@color/apogee_accent" />
+
+                <View
+                    android:id="@+id/focus_status_dot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginLeft="@dimen/space_4"
+                    android:background="@drawable/bg_status_dot" />
+
+                <TextView
+                    android:id="@+id/focus_status_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="7dp"
+                    android:letterSpacing="0.04"
+                    android:textAllCaps="true"
+                    android:textColor="@color/apogee_positive"
+                    android:textSize="@dimen/text_secondary"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/focus_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="2"
+                android:textColor="@color/apogee_text_primary"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/focus_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="@color/apogee_text_secondary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/focus_timer_label"
+                style="@style/ApogeeTextEyebrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/timer_label_countdown"
+                android:textColor="@color/apogee_accent" />
+
+            <LinearLayout
+                android:id="@+id/focus_countdown_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="top"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/focus_unit_hours_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/focus_countdown_hours"
+                        style="@style/ApogeeCountdownDigit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/countdown_zero"
+                        android:textSize="@dimen/text_focus_countdown" />
+
+                    <TextView
+                        style="@style/ApogeeCountdownUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unit_hrs" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/focus_colon_hours"
+                    style="@style/ApogeeCountdownDigit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="@string/countdown_colon"
+                    android:textColor="@color/apogee_accent"
+                    android:textSize="@dimen/text_focus_countdown"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/focus_countdown_minutes"
+                        style="@style/ApogeeCountdownDigit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/countdown_zero"
+                        android:textSize="@dimen/text_focus_countdown" />
+
+                    <TextView
+                        style="@style/ApogeeCountdownUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unit_min" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/focus_colon_minutes"
+                    style="@style/ApogeeCountdownDigit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="@string/countdown_colon"
+                    android:textColor="@color/apogee_accent"
+                    android:textSize="@dimen/text_focus_countdown" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/focus_countdown_seconds"
+                        style="@style/ApogeeCountdownDigit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/countdown_zero"
+                        android:textSize="@dimen/text_focus_countdown" />
+
+                    <TextView
+                        style="@style/ApogeeCountdownUnit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unit_sec" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/focus_when"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:gravity="center"
+                android:textColor="@color/apogee_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/focus_disclaimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:gravity="center"
+                android:text="@string/focus_not_live_telemetry"
+                android:textColor="@color/apogee_text_secondary"
+                android:textSize="@dimen/text_secondary" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/focus_dashboard_button"
+                    style="@style/ApogeeButtonOutline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/focus_back_dashboard" />
+
+                <View
+                    android:layout_width="@dimen/space_4"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/focus_details_button"
+                    style="@style/ApogeeButtonAccent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mission_details_action" />
+            </LinearLayout>
+        </LinearLayout>
+</ScrollView>

@@ -57,6 +57,15 @@ public final class TimeFormatter {
         return format(utcMillis, "dd MMM", ZONE_UK).toUpperCase(Locale.UK) + " · UK";
     }
 
+    /**
+     * Returns the explicit UK display timezone label reflecting GMT vs BST at utcMillis (R03, T10).
+     */
+    public static String formatUkZoneDisplay(long utcMillis) {
+        TimeZone uk = TimeZone.getTimeZone(ZONE_UK);
+        boolean dst = uk.inDaylightTime(new Date(utcMillis));
+        return dst ? "Europe/London (BST)" : "Europe/London (GMT)";
+    }
+
     public static String formatLocalDateTimeUk(long utcMillis) {
         return format(utcMillis, "EEE dd MMM · HH:mm", ZONE_UK) + " UK";
     }

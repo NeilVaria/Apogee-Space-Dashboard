@@ -423,6 +423,15 @@
                 </LinearLayout>
 
                 <Button
+                    android:id="@+id/hero_focus_button"
+                    style="@style/ApogeeButtonOutline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginRight="@dimen/space_2"
+                    android:text="@string/focus_reenter_action"
+                    android:visibility="gone" />
+
+                <Button
                     android:id="@+id/hero_details_button"
                     style="@style/ApogeeButtonAccent"
                     android:layout_width="wrap_content"

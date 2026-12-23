@@ -98,17 +98,28 @@
     <string name="footer_updated_with_notice">%1$s · %2$s</string>
     <string name="footer_synthetic_badge">SYNTHETIC FIXTURE · DEBUG</string>
 
+    <string name="focus_eyebrow">LAUNCH FOCUS</string>
+    <string name="focus_subtitle_format">%1$s · %2$s · %3$s</string>
+    <string name="focus_not_live_telemetry">Planned launch time · not live telemetry</string>
+    <string name="focus_back_dashboard">‹  Dashboard</string>
+    <string name="focus_reenter_action">Launch focus</string>
+
     <string name="settings_title">Display settings</string>
     <string name="settings_keep_awake">Keep screen awake while visible</string>
-    <string name="settings_night_dim">Night dimming (app window only)</string>
+    <string name="settings_brightness_label">App-window brightness (restored on exit)</string>
+    <string name="settings_brightness_normal">Normal</string>
+    <string name="settings_brightness_dim">Dim</string>
+    <string name="settings_brightness_night">Night</string>
     <string name="settings_timezone">Display time zone</string>
     <string name="settings_timezone_value">Europe/London (UK)</string>
+    <string name="settings_refresh_now">Refresh schedule now</string>
     <string name="settings_exit_fullscreen">Exit fullscreen</string>
     <string name="settings_enter_fullscreen">Enter fullscreen</string>
     <string name="settings_exit_app">Exit APOGEE</string>
+    <string name="settings_recovery_note">Exiting restores normal system navigation, brightness, and screen sleep. Reopen APOGEE from the launcher at any time.</string>
     <string name="settings_on">On</string>
     <string name="settings_off">Off</string>
-    <string name="settings_footer_note">APOGEE v0.1.0-b06 · Schedule data: Launch Library 2 (The Space Devs) · No Google services or background telemetry.</string>
+    <string name="settings_footer_version_format">APOGEE v%1$s · Schedule data: Launch Library 2 (The Space Devs) · No Google services or background telemetry.</string>
 
     <string name="unit_days">DAYS</string>
     <string name="unit_hrs">HRS</string>
