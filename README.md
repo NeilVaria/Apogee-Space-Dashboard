@@ -89,18 +89,18 @@ Four of the twelve Launch Library 2 requests allowed per rolling hour are reserv
 
 ## AI development workflow
 
-Neil Varia set the scope, made the hardware and release decisions and signed the APK. ChatGPT helped plan the work. The diagram shows how Codex and Gemini shared the v1.3.0 expansion across separate Git worktrees. The app itself runs without an AI service.
+I set the scope, made the hardware and release decisions and signed the APK. ChatGPT helped plan the work. The diagram shows how Codex and Gemini shared the v1.3.0 expansion across separate Git worktrees. The app itself runs without an AI service.
 
 ```mermaid
 flowchart TD
-    P["Neil and ChatGPT · scope and acceptance criteria"] --> C["Codex · data and calculations"]
+    P["I define scope and acceptance criteria with ChatGPT"] --> C["Codex · data and calculations"]
     P --> G["Gemini · Android screens"]
     C --> GR["Gemini reviews backend"]
     G --> CR["Codex reviews UI"]
     GR --> I["Integrate fixes and run regression tests"]
     CR --> I
     I --> T["Verify on the Fire 7"]
-    T --> Q{"Neil reviews evidence"}
+    T --> Q{"I review the evidence"}
     Q -->|Needs work| F["Return findings to the writer"]
     F --> I
     Q -->|Accepted| S["Sign and validate the release"]
