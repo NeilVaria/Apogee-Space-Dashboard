@@ -4,6 +4,8 @@
 
 APOGEE turns a 2015 tablet into a desk display. Follow the next rocket launch, see how a mission’s schedule has changed and find out when the International Space Station will pass overhead.
 
+[**Case study · Building APOGEE with Codex and Gemini**](docs/CASE_STUDY.md) · [Architecture](#architecture) · [AI development workflow](#ai-development-workflow)
+
 [**v1.3.0 release notes**](release/v1.3.0/RELEASE_NOTES.md) · [Quick guide](release/v1.3.0/GIFT_QUICK_CARD.md) · [Installation and recovery](release/v1.3.0/INSTALL_AND_RECOVERY.md)
 
 [![Home dashboard showing a Falcon 9 countdown, launch site, upcoming missions and last refresh time](docs/screenshots/v1.3.0/home.png)](docs/screenshots/v1.3.0/home.png)
@@ -63,9 +65,58 @@ Use **Exit fullscreen** to show the system bars or **Exit APOGEE** to return to 
 
 NASA Astronomy Picture of the Day and standalone Starship events are disabled in v1.3.0. See [known limitations](release/v1.3.0/KNOWN_LIMITATIONS.md) for details.
 
+## Architecture
+
+APOGEE runs on the tablet without a hosted application server or Google Play services. Native Java and XML screens can show the last saved schedule while a refresh is pending. The clock drives the countdown locally, so a one-second tick costs no network requests.
+
+```mermaid
+flowchart TD
+    LL["Launch Library 2"] --> R["HTTPS refresh and request budgets"]
+    N["CelesTrak and Spaceflight News"] --> R
+    R --> V["Validate provider responses"]
+    V --> S[("Local cache including SQLite")]
+    S --> L["Schedule freshness and launch status"]
+    S --> O["SGP4 orbit and pass calculations"]
+    S --> D["Mission details, history and news"]
+    L --> U["Native Android screens"]
+    L --> A["Reminder checks"]
+    O --> U
+    D --> U
+    B["Bundled map and space history"] --> U
+```
+
+Four of the twelve Launch Library 2 requests allowed per rolling hour are reserved for upcoming launches. A failed refresh leaves the last usable data available. Each feature decides whether that data is still fresh enough for a countdown or prediction. See the [API contracts](docs/API_CONTRACTS.md) and [integration record](docs/STATUS.md).
+
+## AI development workflow
+
+Neil Varia set the scope, made the hardware and release decisions and signed the APK. ChatGPT helped plan the work. The diagram shows how Codex and Gemini shared the v1.3.0 expansion across separate Git worktrees. The app itself runs without an AI service.
+
+```mermaid
+flowchart TD
+    P["Neil and ChatGPT · scope and acceptance criteria"] --> C["Codex · data and calculations"]
+    P --> G["Gemini · Android screens"]
+    C --> GR["Gemini reviews backend"]
+    G --> CR["Codex reviews UI"]
+    GR --> I["Integrate fixes and run regression tests"]
+    CR --> I
+    I --> T["Verify on the Fire 7"]
+    T --> Q{"Neil reviews evidence"}
+    Q -->|Needs work| F["Return findings to the writer"]
+    F --> I
+    Q -->|Accepted| S["Sign and validate the release"]
+```
+
+The [case study](docs/CASE_STUDY.md) follows a mission-state bug through review and explains why missing memory samples changed the release claims.
+
+### Release validation
+
+The [signed v1.3.0 test run](release/v1.3.0/RELEASE_NOTES.md) lasted **120.2 minutes** on the Fire 7. The app handled a live schedule slip and a hold across 18 successful schedule refreshes. No crashes or application-not-responding events were recorded. The highest sampled memory footprint was **33.35 MiB PSS** during that run. Continuous peak memory and end-to-end touch latency remain [unmeasured](release/v1.3.0/KNOWN_LIMITATIONS.md).
+
 ## Development
 
 The [Android app](app/) uses package `com.apogee.dashboard`. Release v1.3.0 has version code 2 and requires API 22 or later.
+
+**Building from source?** The signed APK is archived privately. Use a separate test device or emulator for the debug build below. It shares the release package name and uses a different signing key, so it cannot update the signed installation.
 
 ### Android build and tests on Windows
 
